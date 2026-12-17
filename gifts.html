@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custom gifts | FORMEK 3D Printing Studio</title>
+<meta name="claude:search" content="FORMEK custom gifts page: shoppers browse 3D-printed gift designs that can be personalised, pick one, and finish the order on WhatsApp after giving their name. Teal and navy layout with a mascot sticker.">
+<meta name="description" content="Design a 3D-printed gift with a name on it: keychains, desk name stands, phone stands and your own ideas. Order on WhatsApp, pick up around Sheraton, Cairo.">
+<meta name="theme-color" content="#0F2431">
+<link rel="icon" href="assets/logo/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="gifts">
+<a class="skip" href="#main">Skip to content</a>
+<div id="nav"></div>
+
+<main id="main">
+<!-- HEAD -->
+<style>
+.ghead{background:var(--teal);padding:clamp(28px,4vw,48px) 0;overflow:hidden}
+.ghead .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.ghead .kicker{color:var(--white)}
+.ghead h1{font-size:clamp(40px,6vw,80px);color:var(--navy)}
+.ghead h1 span{color:var(--white);display:block}
+.ghead .sub{margin-top:14px;max-width:44ch;color:var(--navy)}
+.ghead .art{width:clamp(110px,14vw,190px)}
+@media(max-width:640px){.ghead .art{width:96px}}
+</style>
+<section class="ghead">
+  <div class="wrap">
+    <div>
+      <a class="backbtn onlight" href="index.html" data-back>← Back</a>
+      <p class="kicker">Custom gifts</p>
+      <h1>A gift nobody <span>else has.</span></h1>
+      <p class="sub">Pick a design you like. We make it yours.</p>
+    </div>
+    <img class="art sticker" src="assets/stickers/blobby_gift_box.webp" alt="" aria-hidden="true" width="464" height="640">
+  </div>
+</section>
+
+<!-- DESIGNS -->
+<style>
+.shopempty{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,48px);align-items:center;background:var(--grey);border-radius:var(--r-card);padding:clamp(24px,4vw,48px)}
+.shopempty img{width:clamp(130px,16vw,210px)}
+.shopempty h2{font-size:clamp(28px,4vw,44px);margin-bottom:14px}
+.shopempty p{color:var(--muted);max-width:44ch;margin-bottom:24px}
+@media(max-width:640px){.shopempty{grid-template-columns:1fr;text-align:center}.shopempty img{margin:0 auto}.shopempty p{margin-inline:auto}.shopempty .ctas2{justify-content:center}}
+.designs{padding:clamp(32px,5vw,64px) 0 var(--sec)}
+.gcard{display:flex;flex-direction:column;background:var(--grey);border-radius:var(--r-card);padding:clamp(12px,1.6vw,20px);transition:transform .18s,box-shadow .18s}
+.gcard:hover{transform:translateY(-6px);box-shadow:var(--shadow-lift)}
+.gcard .ph{aspect-ratio:4/5;display:grid;place-items:center;border-radius:14px;overflow:hidden;margin-bottom:14px}
+.gcard .ph img{width:100%;height:100%;object-fit:contain}
+.gcard h3{margin-bottom:6px}
+.gcard p{font-size:14px;color:var(--muted);margin-bottom:16px}
+.gcard .btn{margin-top:auto;min-height:44px;padding:10px 14px;font-size:clamp(13px,1.1vw,15px);width:100%}
+</style>
+<section class="designs">
+  <div class="wrap">
+    <div class="grid" id="giftGrid" hidden></div>
+    <div class="shopempty" id="giftEmpty" hidden>
+      <img class="sticker" src="assets/stickers/blobby_gift_box.webp" alt="" aria-hidden="true" width="464" height="640">
+      <div>
+        <h2>Gift designs are on the way.</h2>
+        <p>Have something in mind already? Tell us on WhatsApp and we'll design it for you.</p>
+        <div class="ctas2"><a class="btn" data-wa="Hi FORMEK! 🧡 I'd like a custom gift." href="https://wa.me/201001106774?text=Hi%20FORMEK%21%20%F0%9F%A7%A1%20I%27d%20like%20a%20custom%20gift.">Ask for a gift</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="foot"></div>
+<script src="js/config.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/app.js"></script>
+<script src="js/gifts.js"></script>
+</body>
+</html>

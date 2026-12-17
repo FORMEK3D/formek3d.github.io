@@ -10,5 +10,8 @@ window.FORMEK = {
   maxQty: 15,
   categories: ["Figures", "Desk & Home", "Gifts", "Keychains"],
   orderEndpoint: "",          /* Apps Script URL — added in the online phase */
+  /* Custom gifts page: one entry per gift design the customer can pick.
+     { id: "name-keychain", name: "Name keychain", desc: "Any name, any colour", photo: "assets/gifts/name-keychain.webp" } */
+  gifts: [],
   products: []
 };

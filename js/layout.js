@@ -9,6 +9,7 @@ const waUrl = t => `https://wa.me/${FORMEK.whatsapp}?text=${encodeURIComponent(t
 const links = [
   ['shop.html', 'Shop', 'shop'],
   ['print.html', 'Print service', 'print'],
+  ['gifts.html', 'Gifts', 'gifts'],
   ['index.html#how', 'How to order', '']
 ];
 const bag = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
@@ -24,7 +25,7 @@ document.getElementById('foot').outerHTML = `<footer class="foot dark"><div clas
   <div class="top">
     <div class="brand"><img class="logo" src="assets/logo/FORMEK_logo_horizontal_dark-bg.webp" alt="FORMEK" width="600" height="171"><p class="tag">Form your idea.</p></div>
     <div><h4>Shop</h4><ul><li><a href="shop.html">All products</a></li></ul></div>
-    <div><h4>Services</h4><ul><li><a href="print.html">Print service</a></li><li><a href="index.html#how">How to order</a></li></ul></div>
+    <div><h4>Services</h4><ul><li><a href="print.html">Print service</a></li><li><a href="gifts.html">Custom gifts</a></li><li><a href="index.html#how">How to order</a></li></ul></div>
     <div><h4>Contact</h4><ul><li><a href="${waUrl('Hi FORMEK! 🧡')}"${EXT}>WhatsApp ${FORMEK.whatsappDisplay}</a></li><li><a href="https://instagram.com/${FORMEK.instagram}"${EXT}>Instagram @${FORMEK.instagram}</a></li><li>Pickup: Sheraton, Cairo</li></ul></div>
   </div>
   <div class="bottom"><span>3D printing studio · Cairo</span><span>© ${new Date().getFullYear()} FORMEK</span></div>
