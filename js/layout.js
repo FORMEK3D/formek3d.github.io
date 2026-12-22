@@ -82,18 +82,43 @@ document.getElementById('foot').outerHTML = `<footer class="foot dark"><div clas
 <div class="phonebox" id="phonebox" aria-hidden="true"><div><div class="phone"><iframe id="phoneFrame" title="FORMEK on a phone"></iframe></div><p class="phonecap">Phone view · 390 px</p></div></div>
 <div class="pv" id="pv" role="group" aria-label="Preview size"><button id="pvD" aria-pressed="true">Desktop</button><button id="pvM" aria-pressed="false">Mobile</button></div>`;
 
-/* Floating WhatsApp bubble: shows once per visit, 3 s after the page opens. Closing it hides it for good. */
+/* Floating WhatsApp bubble
+   - phones under 480px: only the round Otto button, never the bubble
+   - larger screens: shows once per visit, 3 s after the page opens, for about 12 s;
+     it steps aside whenever it would cover a button, link, picture or text
+   - closing it with ✕ hides it for good */
 const BUBKEY = 'formek-otto-bubble-closed';
 let closed = false, shown = false;
 try { closed = localStorage.getItem(BUBKEY) === '1'; shown = sessionStorage.getItem(BUBKEY) === '1'; } catch {}
-const bub = document.getElementById('fabBub');
-if (!closed && !shown) {
+const bub = document.getElementById('fabBub'), fab = document.getElementById('fab');
+const wide = () => innerWidth >= 480;
+const BUSY = 'a,button,input,textarea,select,label,summary,p,h1,h2,h3,h4,li,dt,dd,img,svg,.btn,.price,.stamp,.bubble,.badge,.chip';
+function covers() {
+  const r = bub.getBoundingClientRect(); if (!r.width) return false;
+  for (let x = 0; x <= 4; x++) for (let y = 0; y <= 2; y++) {
+    const px = r.left + 4 + (r.width - 8) * x / 4, py = r.top + 4 + (r.height - 8) * y / 2;
+    const under = document.elementsFromPoint(px, py).find(el => !fab.contains(el));
+    if (under && under.closest(BUSY)) return true;
+  }
+  return false;
+}
+let live = false;
+const place = () => {
+  if (!live) return;
+  bub.hidden = false;
+  const clash = !wide() || fab.classList.contains('away') || covers();
+  bub.classList.toggle('on', !clash);
+  bub.style.visibility = clash ? 'hidden' : '';
+};
+if (!closed && !shown && wide()) {
   try { sessionStorage.setItem(BUBKEY, '1'); } catch {}
-  setTimeout(() => { bub.hidden = false; requestAnimationFrame(() => bub.classList.add('on')); }, 3000);
-  setTimeout(() => { bub.classList.remove('on'); setTimeout(() => bub.hidden = true, 250); }, 12000);
+  setTimeout(() => { live = true; place(); }, 3000);
+  setTimeout(() => { live = false; bub.classList.remove('on'); setTimeout(() => bub.hidden = true, 250); }, 15000);
+  addEventListener('scroll', () => requestAnimationFrame(place), { passive: true });
+  addEventListener('resize', place);
 }
 document.getElementById('fabX').addEventListener('click', () => {
-  bub.hidden = true;
+  live = false; bub.hidden = true;
   try { localStorage.setItem(BUBKEY, '1'); } catch {}
 });
 }

@@ -37,13 +37,15 @@ burger.addEventListener('click', () => burger.setAttribute('aria-expanded', nav.
 $('#menu').addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); } });
 
 /* ---------- products (from js/products.js) ---------- */
-const products = (window.FORMEK_PRODUCTS || []).filter(p => p && p.id && p.name).map(p => ({
+const products = (window.FORMEK_PRODUCTS || []).map(p => p && ({ ...p, name_en: p.name_en || p.name, description_en: p.description_en || p.description }))
+  .filter(p => p && p.id && p.name_en).map(p => ({
   ...p, images: Array.isArray(p.images) ? p.images.filter(Boolean) : (p.images ? [p.images] : [])
 }));
 const byId = id => products.find(p => p.id === id);
 const canBuy = p => p && !p.soldOut;
-const pName = p => (lang === 'ar' && p.name_ar) || p.name;
-const pDesc = p => (lang === 'ar' && p.description_ar) || p.description || '';
+const pName = p => (lang === 'ar' && p.name_ar) || p.name_en;
+const enName = p => p.name_en;
+const pDesc = p => (lang === 'ar' && p.description_ar) || p.description_en || '';
 const catName = c => TT('cat_' + c) === 'cat_' + c ? c : TT('cat_' + c);
 const pLink = p => `product.html?id=${encodeURIComponent(p.id)}`;
 const newestFirst = () => [...products].reverse();
@@ -52,7 +54,7 @@ function card(p) {
   const sold = !canBuy(p);
   const img = p.images[0] ? `<img src="${esc(p.images[0])}" alt="${esc(pName(p))}" loading="lazy">` : '';
   const action = sold
-    ? `<a class="btn navy" href="${wa(TT('wa_restock', { name: p.name }))}"${EXT}>${T('ask_restock')}</a>`
+    ? `<a class="btn navy" href="${wa(TT('wa_restock', { name: enName(p) }))}"${EXT}>${T('ask_restock')}</a>`
     : `<button class="btn" data-add="${esc(p.id)}">${T('add_cart')}</button>`;
   return `<article class="card${sold ? ' sold' : ''}">
     ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
@@ -141,7 +143,7 @@ if (pv) {
         <p class="pprice">${egp(p.price)}</p>
         ${pDesc(p) ? `<p class="pdesc" dir="auto">${esc(pDesc(p))}</p>` : ''}
         <dl class="specs">${p.size ? `<div><dt>${T('size')}</dt><dd dir="ltr">${esc(p.size)}</dd></div>` : ''}${p.category ? `<div><dt>${T('category')}</dt><dd>${esc(catName(p.category))}</dd></div>` : ''}</dl>
-        ${sold ? `<a class="btn navy full" href="${wa(TT('wa_restock', { name: p.name }))}"${EXT}>${T('ask_restock')}</a>` : `<button class="btn full" data-add="${esc(p.id)}">${T('add_cart')}</button>`}
+        ${sold ? `<a class="btn navy full" href="${wa(TT('wa_restock', { name: enName(p) }))}"${EXT}>${T('ask_restock')}</a>` : `<button class="btn full" data-add="${esc(p.id)}">${T('add_cart')}</button>`}
         <p class="pick">${T('pickup')}</p>
       </div></div>`;
     pv.addEventListener('click', e => {
@@ -157,9 +159,7 @@ const faqList = $('#faqList');
 if (faqList) {
   faqList.innerHTML = (C.faq || []).map(f => {
     const q = (lang === 'ar' && f.q_ar) || f.q_en, a = (lang === 'ar' && f.a_ar) || f.a_en;
-    return `<details class="faq"><summary>${esc(q)}</summary>${a
-      ? `<p>${esc(a)}</p>`
-      : `<p class="todo" data-placeholder="faq-answer"><a href="${wa(TT('wa_hi') + ' ' + q)}">${T('faq_todo')}</a></p>`}</details>`;
+    return `<details class="faq"><summary>${esc(q)}</summary><p${/^\s*\[/.test(a || '') ? ' class="todo"' : ''}>${esc(a || '')}</p></details>`;
   }).join('');
 }
 
@@ -212,7 +212,7 @@ function render() {
     <div><h3>${esc(pName(p))}</h3><p class="lp">${egp(p.price)}</p>
       <div class="qty"><button data-dec="${esc(p.id)}" aria-label="${esc(TT('less'))} ${esc(pName(p))}">−</button><span>${q}</span>
       <button data-inc="${esc(p.id)}" aria-label="${esc(TT('more'))} ${esc(pName(p))}" ${q >= C.maxQty ? 'disabled' : ''}>+</button></div>
-      ${q >= C.maxQty ? `<p class="maxnote">${T('need_more')} <a href="${wa(TT('wa_max', { n: C.maxQty, name: p.name }))}"${EXT}>${T('msg_us_wa')}</a></p>` : ''}
+      ${q >= C.maxQty ? `<p class="maxnote">${T('need_more')} <a href="${wa(TT('wa_max', { n: C.maxQty, name: enName(p) }))}"${EXT}>${T('msg_us_wa')}</a></p>` : ''}
       <button class="rm" data-rm="${esc(p.id)}">${T('remove')}</button></div>
     <span class="lt">${egp(q * p.price)}</span></div>`).join('');
   foot.innerHTML = `<div class="total"><span>${T('total')}</span><b>${egp(total())}</b></div>
@@ -243,7 +243,7 @@ function normPhone(v) {
   return /^01[0125]\d{8}$/.test(d) ? d : null;
 }
 function message(name, phone, orderNo, saved) {
-  const items = lines().map(({ p, q }) => `• ${p.name} × ${q} — ${egp(q * p.price)}`).join('\n');
+  const items = lines().map(({ p, q }) => `• ${enName(p)} × ${q} — ${egp(q * p.price)}`).join('\n');
   return [TT('wa_order'), '',
     orderNo ? `${TT('order')}: ${orderNo}` : (saved === false ? TT('wa_not_saved') : null),
     `${TT('wa_name')}: ${name}`, `${TT('wa_phone')}: ${phone}`, '', items, '', `${TT('total')}: ${egp(total())}`, TT('pickup')
@@ -298,7 +298,7 @@ wamForm.addEventListener('submit', e => {
   if (wamForm.website.value) return;
   if (name.length < 2) { $('#wamErr').textContent = TT('err_name'); return; }
   try { localStorage.setItem(NAMEKEY, name); } catch {}
-  const hi = ['Hi FORMEK! 🧡', 'أهلاً FORMEK! 🧡'].find(h => pendingText.startsWith(h));
+  const hi = ['Hi FORMEK! 🧡', 'أهلاً FORMEK\u200F! 🧡', 'أهلاً FORMEK! 🧡'].find(h => pendingText.startsWith(h));
   const me = TT('wa_this_is', { name });
   const t = hi ? pendingText.replace(hi, `${hi} ${me}`) : `${TT('wa_hi')} ${me}\n\n${pendingText}`;
   const url = wa(t);
@@ -327,18 +327,31 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { if (e.target.id === 'coForm') submit(e); });
 
-/* ---------- floating WhatsApp button: on phones it slides away while scrolling down ---------- */
+/* ---------- floating WhatsApp button: steps aside so it never covers a button or link ----------
+   On phones it also slides away while scrolling down and near the end of the page. */
 {
-  const fab = $('#fab'); let lastY = scrollY, tick = false;
-  addEventListener('scroll', () => {
-    if (tick) return; tick = true;
-    requestAnimationFrame(() => {
-      const y = scrollY, nearEnd = y + innerHeight > document.documentElement.scrollHeight - 140;
-      if (innerWidth <= 760) fab.classList.toggle('away', (y > lastY + 4 && y > 200) || nearEnd);
-      if (Math.abs(y - lastY) > 4) lastY = y;
-      tick = false;
-    });
-  }, { passive: true });
+  const fab = $('#fab'), btn = fab.querySelector('.fabbtn'); let lastY = scrollY, tick = false, down = false;
+  const TAP = 'a,button,input,textarea,select,label,summary,.btn';
+  const coversTap = () => {
+    /* where the button sits when shown (bottom-right, 16px in), even while it is slid away */
+    const w = btn.offsetWidth, h = btn.offsetHeight, r = { left: document.documentElement.clientWidth - 16 - w, top: innerHeight - 16 - h, width: w, height: h };
+    for (const [fx, fy] of [[.15,.15],[.5,.05],[.85,.15],[.05,.5],[.5,.5],[.95,.5],[.15,.85],[.5,.95],[.85,.85]]) {
+      const under = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy).find(el => !fab.contains(el));
+      if (under && under.closest(TAP)) return true;
+    }
+    return false;
+  };
+  const update = () => {
+    const y = scrollY, nearEnd = y + innerHeight > document.documentElement.scrollHeight - 140;
+    if (Math.abs(y - lastY) > 4) { down = y > lastY && y > 200; lastY = y; }
+    const phone = innerWidth <= 760;
+    fab.classList.toggle('away', (phone && (down || nearEnd)) || coversTap());
+    tick = false;
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  addEventListener('load', update);
+  setTimeout(update, 600);
 }
 
 /* ---------- stickers pop in on scroll ---------- */

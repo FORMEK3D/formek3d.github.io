@@ -284,3 +284,6 @@ html[dir=rtl] .foot .tag,html[dir=rtl] .hero h1{text-align:right}
 .fab.away *{pointer-events:none}
 .toast{width:max-content;white-space:nowrap}
 @media(max-width:400px){.toast{white-space:normal}}
+/* Otto button: no text bubble on small phones; footer keeps room so the button never covers it */
+@media(max-width:479px){.fabbub{display:none!important}}
+.foot{padding-bottom:104px}
