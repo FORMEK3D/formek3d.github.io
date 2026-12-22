@@ -1,8 +1,8 @@
 {
-const C = window.FORMEK;
+const C = window.FORMEK, I = window.FORMEK_I18N, { T, TT, lang } = I, pic = window.FORMEK_PIC;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const egp = n => Number(n || 0).toLocaleString('en-US') + ' EGP';
+const egp = n => `${Number(n || 0).toLocaleString('en-US')} ${T('egp')}`;
 const wa = text => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
 const framed = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const here = location.pathname.split('/').pop() || 'index.html';
@@ -11,6 +11,7 @@ const EXT = (!framed || nested) ? ' target="_blank" rel="noopener"' : '';
 if (!framed || nested) document.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
 const NAMEKEY = 'formek-name-v1';
 const savedName = () => { try { return localStorage.getItem(NAMEKEY) || ''; } catch { return ''; } };
+const lock = on => document.body.classList.toggle('lock', on);
 
 /* ---------- preview switch (Claude preview only, never on the live site) ---------- */
 if (framed && location.hash !== '#inner' && window.innerWidth > 640) {
@@ -18,8 +19,8 @@ if (framed && location.hash !== '#inner' && window.innerWidth > 640) {
   const set = m => {
     root.classList.toggle('mobile-view', m);
     $('#pvD').setAttribute('aria-pressed', !m); $('#pvM').setAttribute('aria-pressed', m);
-    if (m && !fr.getAttribute('src')) fr.src = here + '#inner';
-    try { history.replaceState(null, '', m ? '#mobile' : location.pathname); } catch {}
+    if (m && !fr.getAttribute('src')) fr.src = here + location.search + '#inner';
+    try { history.replaceState(null, '', m ? location.search + '#mobile' : location.pathname + location.search); } catch {}
   };
   root.classList.add('show-pv');
   $('#pvD').addEventListener('click', () => set(false));
@@ -35,53 +36,47 @@ const nav = $('#nav'), burger = $('#burger');
 burger.addEventListener('click', () => burger.setAttribute('aria-expanded', nav.classList.toggle('open')));
 $('#menu').addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); } });
 
-/* ---------- products ---------- */
-const products = (C.products || []).filter(p => p && p.id && p.name);
+/* ---------- products (from js/products.js) ---------- */
+const products = (window.FORMEK_PRODUCTS || []).filter(p => p && p.id && p.name).map(p => ({
+  ...p, images: Array.isArray(p.images) ? p.images.filter(Boolean) : (p.images ? [p.images] : [])
+}));
 const byId = id => products.find(p => p.id === id);
-const canBuy = p => p && (p.status === 'Ready to order' || p.status === 'Made to order');
+const canBuy = p => p && !p.soldOut;
+const pName = p => (lang === 'ar' && p.name_ar) || p.name;
+const pDesc = p => (lang === 'ar' && p.description_ar) || p.description || '';
+const catName = c => TT('cat_' + c) === 'cat_' + c ? c : TT('cat_' + c);
+const pLink = p => `product.html?id=${encodeURIComponent(p.id)}`;
+const newestFirst = () => [...products].reverse();
 
 function card(p) {
-  const sold = p.status === 'Sold out';
-  const badge = sold ? '' : `<span class="badge">${p.status === 'Made to order' ? 'Made to order' : 'Ready'}</span>`;
-  const img = p.photos && p.photos[0] ? `<img src="${esc(p.photos[0])}" alt="${esc(p.name)}" loading="lazy">` : '';
+  const sold = !canBuy(p);
+  const img = p.images[0] ? `<img src="${esc(p.images[0])}" alt="${esc(pName(p))}" loading="lazy">` : '';
   const action = sold
-    ? `<a class="btn navy" href="${wa(`Hi FORMEK! 🧡 Will ${p.name} be restocked?`)}"${EXT}>Ask about restock</a>`
-    : `<button class="btn" data-add="${esc(p.id)}">Add to cart</button>`;
+    ? `<a class="btn navy" href="${wa(TT('wa_restock', { name: p.name }))}"${EXT}>${T('ask_restock')}</a>`
+    : `<button class="btn" data-add="${esc(p.id)}">${T('add_cart')}</button>`;
   return `<article class="card${sold ? ' sold' : ''}">
-    ${badge}<div class="ph">${img}</div>${sold ? '<span class="stamp">Sold out</span>' : ''}
-    <h3>${esc(p.name)}</h3><p class="spec">${esc([p.size, p.material].filter(Boolean).join(' · '))}</p>
+    ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
+    <a class="ph" href="${pLink(p)}" aria-label="${esc(TT('view', { name: pName(p) }))}">${img}</a>${sold ? `<span class="stamp">${T('sold_out')}</span>` : ''}
+    <h3><a href="${pLink(p)}">${esc(pName(p))}</a></h3><p class="spec" dir="auto">${esc([p.size, p.category && catName(p.category)].filter(Boolean).join(' · '))}</p>
     <p class="price">${egp(p.price)}</p>
-    ${p.status === 'Made to order' && p.readyIn ? `<p class="ready">Ready in ${esc(p.readyIn)}</p>` : ''}
     ${action}</article>`;
 }
-const ghost = () => `<article class="card ghost" aria-hidden="true"><span class="badge">Soon</span>
-  <div class="ph">Your first product<br>goes here</div><h3>Product name</h3><p class="spec">Size · Material</p>
-  <p class="price" style="color:#c9c6c7">— EGP</p><span class="btn">Add to cart</span></article>`;
-const sorted = () => [...products].sort((a, b) => (b.featured === true) - (a.featured === true));
 
-/* home: the drop */
-const dropGrid = $('#dropGrid');
-if (dropGrid) {
-  if (products.length) dropGrid.innerHTML = sorted().slice(0, 4).map(card).join('');
-  else { dropGrid.innerHTML = Array.from({ length: 4 }, ghost).join(''); $('#dropNote').hidden = false; }
-}
-
-/* home: promo slider (newest products first, then what FORMEK offers) */
+/* home: promo slider (3 newest products first, then the ads) */
 const track = $('#pTrack');
 if (track) {
-  const newest = products.filter(p => p.status !== 'Sold out').slice(-3).reverse();
-  track.insertAdjacentHTML('afterbegin', newest.map(p => `<article class="slide s-navy prod" aria-roledescription="slide">
-    <div><p class="kicker">New drop</p><h3><span>${esc(p.name)}</span></h3>
-      <p>${esc(p.description || [p.size, p.material].filter(Boolean).join(' · '))}</p>
-      <span class="price">${egp(p.price)}</span><button class="btn" data-add="${esc(p.id)}">Add to cart</button></div>
-    <div class="art"><div class="ph"><i class="ring"></i>
+  const newest = newestFirst().filter(canBuy).slice(0, 3);
+  track.insertAdjacentHTML('afterbegin', newest.map(p => `<article class="slide s-navy prod" dir="${I.rtl ? 'rtl' : 'ltr'}" aria-roledescription="slide">
+    <div><p class="kicker">${esc(p.badge || TT('new_drop'))}</p><h3><span>${esc(pName(p))}</span></h3>
+      <p>${esc(pDesc(p) || [p.size, p.category && catName(p.category)].filter(Boolean).join(' · '))}</p>
+      <span class="price">${egp(p.price)}</span><button class="btn" data-add="${esc(p.id)}">${T('add_cart')}</button></div>
+    <a class="art" href="${pLink(p)}"><div class="ph"><i class="ring"></i>
       <i class="br" style="top:0;left:0;border-right:0;border-bottom:0"></i><i class="br" style="top:0;right:0;border-left:0;border-bottom:0"></i>
       <i class="br" style="bottom:0;left:0;border-right:0;border-top:0"></i><i class="br" style="bottom:0;right:0;border-left:0;border-top:0"></i>
-      ${p.photos && p.photos[0] ? `<img src="${esc(p.photos[0])}" alt="${esc(p.name)}">` : ''}</div></div>
-    <span class="stamp">${p.status === 'Made to order' ? 'Made to order' : 'Ready to order'}</span></article>`).join(''));
+      ${p.images[0] ? `<img src="${esc(p.images[0])}" alt="${esc(pName(p))}">` : ''}</div></a></article>`).join(''));
   const slides = [...track.children], dots = $('#pDots');
-  slides.forEach((s, i) => s.setAttribute('aria-label', `${i + 1} of ${slides.length}`));
-  dots.innerHTML = slides.map((_, i) => `<button aria-label="Slide ${i + 1}"></button>`).join('');
+  slides.forEach((s, i) => s.setAttribute('aria-label', TT('slide_of', { n: i + 1, t: slides.length })));
+  dots.innerHTML = slides.map((_, i) => `<button aria-label="${TT('slide_n', { n: i + 1 })}"></button>`).join('');
   let cur = 0, timer = null, paused = false;
   const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: 'smooth' }); };
   const mark = () => [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === cur));
@@ -102,19 +97,19 @@ const shopGrid = $('#shopGrid');
 if (shopGrid) {
   const cats = C.categories || [];
   const chips = $('#chips'), empty = $('#shopEmpty'), countEl = $('#shopCount');
+  const slug = c => c.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   let cat = (location.hash || '').slice(1);
   if (!cats.some(c => slug(c) === cat)) cat = '';
-  function slug(c) { return c.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
   function drawShop() {
-    chips.innerHTML = [['', 'All', products.length], ...cats.map(c => [slug(c), c, products.filter(p => p.category === c).length])]
+    chips.innerHTML = [['', TT('all'), products.length], ...cats.map(c => [slug(c), catName(c), products.filter(p => p.category === c).length])]
       .map(([k, t, n]) => `<button class="chip" data-cat="${k}" aria-pressed="${k === cat}">${esc(t)} <span>${n}</span></button>`).join('');
-    const list = sorted().filter(p => !cat || slug(p.category || '') === cat);
+    const list = newestFirst().filter(p => !cat || slug(p.category || '') === cat);
     shopGrid.innerHTML = list.map(card).join('');
     shopGrid.hidden = !list.length;
     empty.hidden = !!list.length;
-    $('#emptyTitle').textContent = products.length ? 'Nothing here yet.' : 'The printers are warming up.';
-    $('#emptyText').textContent = products.length ? 'New pieces in this category are on the way. Check the others meanwhile.' : "The first drop is coming soon. Follow @formek.3d so you don't miss it.";
-    countEl.textContent = products.length ? `${list.length} piece${list.length === 1 ? '' : 's'}` : '';
+    $('#emptyTitle').textContent = TT(products.length ? 'empty_t1' : 'empty_t0');
+    $('#emptyText').textContent = TT(products.length ? 'empty_p1' : 'empty_p0');
+    countEl.textContent = products.length ? (list.length === 1 ? TT('piece') : TT('pieces', { n: list.length })) : '';
   }
   chips.addEventListener('click', e => {
     const b = e.target.closest('[data-cat]'); if (!b) return;
@@ -122,6 +117,50 @@ if (shopGrid) {
     try { history.replaceState(null, '', cat ? '#' + cat : location.pathname); } catch {}
   });
   drawShop();
+}
+
+/* product page: gallery + details */
+const pv = $('#productView');
+if (pv) {
+  const p = byId(new URLSearchParams(location.search).get('id') || '');
+  if (!p) {
+    pv.innerHTML = `<div class="shopempty">${pic('otto-magnifier', 'otto_magnifier_alt', 582, 600)}
+      <div><h1 class="h2">${T('no_product')}</h1><p>${T('no_product_p')}</p><div class="ctas2"><a class="btn" href="shop.html">${T('back_shop')}</a></div></div></div>`;
+  } else {
+    document.title = `${pName(p)} | FORMEK`;
+    const sold = !canBuy(p);
+    const imgs = p.images;
+    pv.innerHTML = `<div class="pdetail">
+      <div class="gallery">
+        <div class="gmain">${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}${imgs[0] ? `<img id="gMain" src="${esc(imgs[0])}" alt="${esc(pName(p))}">` : ''}${sold ? `<span class="stamp">${T('sold_out')}</span>` : ''}</div>
+        ${imgs.length > 1 ? `<div class="thumbs" role="group" aria-label="${esc(pName(p))}">${imgs.map((src, i) => `<button class="thumb" data-img="${i}" aria-pressed="${i === 0}" aria-label="${TT('photo_n', { n: i + 1 })}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      </div>
+      <div class="pinfo">
+        ${p.category ? `<p class="kicker">${esc(catName(p.category))}</p>` : ''}
+        <h1>${esc(pName(p))}</h1>
+        <p class="pprice">${egp(p.price)}</p>
+        ${pDesc(p) ? `<p class="pdesc" dir="auto">${esc(pDesc(p))}</p>` : ''}
+        <dl class="specs">${p.size ? `<div><dt>${T('size')}</dt><dd dir="ltr">${esc(p.size)}</dd></div>` : ''}${p.category ? `<div><dt>${T('category')}</dt><dd>${esc(catName(p.category))}</dd></div>` : ''}</dl>
+        ${sold ? `<a class="btn navy full" href="${wa(TT('wa_restock', { name: p.name }))}"${EXT}>${T('ask_restock')}</a>` : `<button class="btn full" data-add="${esc(p.id)}">${T('add_cart')}</button>`}
+        <p class="pick">${T('pickup')}</p>
+      </div></div>`;
+    pv.addEventListener('click', e => {
+      const b = e.target.closest('[data-img]'); if (!b) return;
+      $('#gMain').src = imgs[+b.dataset.img];
+      pv.querySelectorAll('.thumb').forEach(t => t.setAttribute('aria-pressed', t === b));
+    });
+  }
+}
+
+/* print page: FAQ (answers come from js/config.js) */
+const faqList = $('#faqList');
+if (faqList) {
+  faqList.innerHTML = (C.faq || []).map(f => {
+    const q = (lang === 'ar' && f.q_ar) || f.q_en, a = (lang === 'ar' && f.a_ar) || f.a_en;
+    return `<details class="faq"><summary>${esc(q)}</summary>${a
+      ? `<p>${esc(a)}</p>`
+      : `<p class="todo" data-placeholder="faq-answer"><a href="${wa(TT('wa_hi') + ' ' + q)}">${T('faq_todo')}</a></p>`}</details>`;
+  }).join('');
 }
 
 /* ---------- cart (saved in this browser) ---------- */
@@ -133,21 +172,25 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } ca
 const lines = () => Object.entries(cart).map(([id, q]) => ({ p: byId(id), q })).filter(l => l.p);
 const count = () => lines().reduce((s, l) => s + l.q, 0);
 const total = () => lines().reduce((s, l) => s + l.q * Number(l.p.price || 0), 0);
-const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1800); };
+const toast = (html, otto, ms = 1800) => {
+  const t = $('#toast'); $('#toastTxt').innerHTML = html; $('#toastImg').hidden = !otto;
+  t.classList.toggle('otto', !!otto); t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms);
+};
 
 function add(id) {
   const p = byId(id); if (!canBuy(p)) return;
   const q = cart[id] || 0;
   if (q >= C.maxQty) { openCart(); return; }
-  cart[id] = q + 1; save(); render(); toast(`${p.name} added to cart`);
+  cart[id] = q + 1; save(); render(); toast(T('noted'), true, 2500);
 }
 function setQty(id, q) { if (q <= 0) delete cart[id]; else cart[id] = Math.min(q, C.maxQty); save(); render(); }
 
 /* ---------- drawer ---------- */
 const drawer = $('#drawer'), scrim = $('#scrim'), body = $('#dbody'), foot = $('#dfoot');
 let view = 'cart', lastFocus = null;
-function openCart() { lastFocus = document.activeElement; view = 'cart'; render(); drawer.classList.add('on'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('#closeCart').focus(); }
-function closeCart() { drawer.classList.remove('on'); scrim.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; lastFocus && lastFocus.focus(); }
+function openCart() { lastFocus = document.activeElement; view = 'cart'; render(); drawer.classList.add('on'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; lock(true); $('#closeCart').focus(); }
+function closeCart() { drawer.classList.remove('on'); scrim.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; lock(false); lastFocus && lastFocus.focus(); }
 $('#openCart').addEventListener('click', openCart);
 $('#closeCart').addEventListener('click', closeCart);
 scrim.addEventListener('click', closeCart);
@@ -159,51 +202,51 @@ function render() {
   const ls = lines();
   if (!ls.length) {
     body.innerHTML = `<div class="empty"><img class="sticker" src="assets/stickers/blobby_thinking.webp" alt="" width="448" height="640">
-      <h3>Your cart is empty</h3><p>${products.length ? 'Pick something from the shop.' : 'New pieces are on the way. Follow us for the first drop.'}</p>
-      <a class="btn" href="shop.html">Go to the shop</a></div>`;
+      <h3>${T('cart_empty')}</h3><p>${T(products.length ? 'cart_empty_p' : 'cart_empty_p0')}</p>
+      <a class="btn" href="shop.html">${T('go_shop')}</a></div>`;
     foot.innerHTML = '';
     return;
   }
   body.innerHTML = ls.map(({ p, q }) => `<div class="cline">
-    <div class="th">${p.photos && p.photos[0] ? `<img src="${esc(p.photos[0])}" alt="">` : ''}</div>
-    <div><h3>${esc(p.name)}</h3><p class="lp">${egp(p.price)}</p>
-      <div class="qty"><button data-dec="${esc(p.id)}" aria-label="Less ${esc(p.name)}">−</button><span>${q}</span>
-      <button data-inc="${esc(p.id)}" aria-label="More ${esc(p.name)}" ${q >= C.maxQty ? 'disabled' : ''}>+</button></div>
-      ${q >= C.maxQty ? `<p class="maxnote">Need more? <a href="${wa(`Hi FORMEK! 🧡 I'd like more than ${C.maxQty} of ${p.name}.`)}"${EXT}>Message us on WhatsApp</a></p>` : ''}
-      <button class="rm" data-rm="${esc(p.id)}">Remove</button></div>
+    <div class="th">${p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : ''}</div>
+    <div><h3>${esc(pName(p))}</h3><p class="lp">${egp(p.price)}</p>
+      <div class="qty"><button data-dec="${esc(p.id)}" aria-label="${esc(TT('less'))} ${esc(pName(p))}">−</button><span>${q}</span>
+      <button data-inc="${esc(p.id)}" aria-label="${esc(TT('more'))} ${esc(pName(p))}" ${q >= C.maxQty ? 'disabled' : ''}>+</button></div>
+      ${q >= C.maxQty ? `<p class="maxnote">${T('need_more')} <a href="${wa(TT('wa_max', { n: C.maxQty, name: p.name }))}"${EXT}>${T('msg_us_wa')}</a></p>` : ''}
+      <button class="rm" data-rm="${esc(p.id)}">${T('remove')}</button></div>
     <span class="lt">${egp(q * p.price)}</span></div>`).join('');
-  foot.innerHTML = `<div class="total"><span>Total</span><b>${egp(total())}</b></div>
-    <p class="pick">${esc(C.pickup)} · No delivery yet</p>
-    <button class="btn full" id="toCheckout">Checkout</button>`;
+  foot.innerHTML = `<div class="total"><span>${T('total')}</span><b>${egp(total())}</b></div>
+    <p class="pick">${T('pickup')} · ${T('no_delivery')}</p>
+    <button class="btn full" id="toCheckout">${T('checkout')}</button>`;
 }
 
 function renderCheckout() {
   const ls = lines();
   if (!ls.length) { view = 'cart'; return render(); }
   body.innerHTML = `<form class="form" id="coForm" novalidate>
-    <h3>Almost done</h3><p class="pick" style="margin-top:6px">We'll open WhatsApp with your order ready to send.</p>
-    <label for="cName">Your name</label><input id="cName" name="name" autocomplete="name" maxlength="60" required value="${esc(savedName())}">
+    <h3>${T('almost')}</h3><p class="pick" style="margin-top:6px">${T('almost_p')}</p>
+    <label for="cName">${T('your_name')}</label><input id="cName" name="name" autocomplete="name" maxlength="60" required value="${esc(savedName())}">
     <p class="err" id="eName"></p>
-    <label for="cPhone">WhatsApp number</label><input id="cPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+    <label for="cPhone">${T('wa_number')}</label><input id="cPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" required>
     <p class="err" id="ePhone"></p>
     <div class="hp" aria-hidden="true"><label for="cWeb">Website</label><input id="cWeb" name="website" tabindex="-1" autocomplete="off"></div>
-    <div class="summary">${ls.map(({ p, q }) => `<div><span>${esc(p.name)} × ${q}</span><span>${egp(q * p.price)}</span></div>`).join('')}
-      <div style="font-weight:900;border-top:2px solid #d8d6d7;margin-top:6px;padding-top:8px"><span>Total</span><span>${egp(total())}</span></div></div>
-    <button type="button" class="back" id="backCart">← Back to cart</button></form>`;
-  foot.innerHTML = `<p class="pick">${esc(C.pickup)}</p><button class="btn full" id="confirm" type="submit" form="coForm">Confirm & open WhatsApp</button>`;
+    <div class="summary">${ls.map(({ p, q }) => `<div><span>${esc(pName(p))} × ${q}</span><span>${egp(q * p.price)}</span></div>`).join('')}
+      <div style="font-weight:900;border-top:2px solid #d8d6d7;margin-top:6px;padding-top:8px"><span>${T('total')}</span><span>${egp(total())}</span></div></div>
+    <button type="button" class="back" id="backCart">${T('back_cart')}</button></form>`;
+  foot.innerHTML = `<p class="pick">${T('pickup')}</p><button class="btn full" id="confirm" type="submit" form="coForm">${T('confirm')}</button>`;
 }
 
 /* ---------- order ---------- */
 function normPhone(v) {
-  let d = String(v).replace(/[\s\-().]/g, '');
+  let d = String(v).replace(/[\s\-().]/g, '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
   if (d.startsWith('+20')) d = '0' + d.slice(3); else if (d.startsWith('0020')) d = '0' + d.slice(4);
   return /^01[0125]\d{8}$/.test(d) ? d : null;
 }
 function message(name, phone, orderNo, saved) {
   const items = lines().map(({ p, q }) => `• ${p.name} × ${q} — ${egp(q * p.price)}`).join('\n');
-  return [`Hi FORMEK! 🧡 I'd like to place an order.`, '',
-    orderNo ? `Order: ${orderNo}` : (saved === false ? 'Order not saved online' : null),
-    `Name: ${name}`, `Phone: ${phone}`, '', items, '', `Total: ${egp(total())}`, C.pickup
+  return [TT('wa_order'), '',
+    orderNo ? `${TT('order')}: ${orderNo}` : (saved === false ? TT('wa_not_saved') : null),
+    `${TT('wa_name')}: ${name}`, `${TT('wa_phone')}: ${phone}`, '', items, '', `${TT('total')}: ${egp(total())}`, TT('pickup')
   ].filter(l => l !== null).join('\n');
 }
 async function saveOrder(payload) {
@@ -217,11 +260,11 @@ async function saveOrder(payload) {
 async function submit(e) {
   e.preventDefault();
   const f = e.target, name = f.name.value.trim(), phone = normPhone(f.phone.value), hp = f.website.value;
-  $('#eName').textContent = name.length < 2 ? 'Please write your name.' : '';
-  $('#ePhone').textContent = phone ? '' : 'Use an Egyptian mobile number like 01xxxxxxxxx.';
+  $('#eName').textContent = name.length < 2 ? TT('err_name') : '';
+  $('#ePhone').textContent = phone ? '' : TT('err_phone');
   if (name.length < 2 || !phone || hp) return;
   try { localStorage.setItem(NAMEKEY, name); } catch {}
-  const btn = $('#confirm'); btn.disabled = true; btn.textContent = 'Saving your order…';
+  const btn = $('#confirm'); btn.disabled = true; btn.textContent = TT('saving');
   const res = await saveOrder({ name, phone, website: hp, items: lines().map(({ p, q }) => ({ id: p.id, qty: q })) });
   const url = wa(message(name, phone, res.orderNo, res.skipped ? undefined : !res.failed));
   if (framed) return showDone(url, res.orderNo);     /* preview inside Claude: the link must be tapped */
@@ -230,22 +273,22 @@ async function submit(e) {
 }
 function showDone(url, orderNo) {
   body.innerHTML = `<div class="done"><img class="sticker" src="assets/stickers/blobby_dm_to_order.webp" alt="" width="478" height="640">
-    <h3>${orderNo ? `Order ${esc(orderNo)}` : 'Order ready'}</h3><p>Tap below to send it on WhatsApp. We reply in minutes.</p>
-    <a class="btn full" id="goWa" data-direct href="${url}"${EXT}>Open WhatsApp</a></div>`;
-  foot.innerHTML = `<p class="pick">${esc(C.pickup)}</p>`;
+    <h3>${orderNo ? `${T('order')} ${esc(orderNo)}` : T('order_ready')}</h3><p>${T('order_ready_p')}</p>
+    <a class="btn full" id="goWa" data-direct href="${url}"${EXT}>${T('open_wa')}</a></div>`;
+  foot.innerHTML = `<p class="pick">${T('pickup')}</p>`;
   $('#goWa').addEventListener('click', () => { cart = {}; save(); $('#cartCount').textContent = 0; });
 }
 
 /* ---------- name step before any WhatsApp chat ---------- */
 const wam = $('#wam'), wamForm = $('#wamForm'), wamGo = $('#wamGo');
 let pendingText = '', wamFocus = null;
-const goBtn = '<button class="btn full" type="submit">Continue to WhatsApp</button>';
+const goBtn = `<button class="btn full" type="submit">${T('wam_go')}</button>`;
 function askName(text) {
   pendingText = text; wamFocus = document.activeElement;
   wamForm.name.value = savedName(); $('#wamErr').textContent = ''; wamGo.innerHTML = goBtn;
-  wam.hidden = false; setTimeout(() => wamForm.name.focus(), 30);
+  wam.hidden = false; lock(true); setTimeout(() => wamForm.name.focus(), 30);
 }
-function closeName() { wam.hidden = true; wamFocus && wamFocus.focus(); }
+function closeName() { wam.hidden = true; lock(false); wamFocus && wamFocus.focus(); }
 $('#wamX').addEventListener('click', closeName);
 wam.addEventListener('click', e => { if (e.target === wam) closeName(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !wam.hidden) closeName(); });
@@ -253,13 +296,14 @@ wamForm.addEventListener('submit', e => {
   e.preventDefault();
   const name = wamForm.name.value.trim().replace(/\s+/g, ' ');
   if (wamForm.website.value) return;
-  if (name.length < 2) { $('#wamErr').textContent = 'Please write your name.'; return; }
+  if (name.length < 2) { $('#wamErr').textContent = TT('err_name'); return; }
   try { localStorage.setItem(NAMEKEY, name); } catch {}
-  const hi = 'Hi FORMEK! 🧡';
-  const t = pendingText.startsWith(hi) ? pendingText.replace(hi, `${hi} This is ${name}.`) : `${hi} This is ${name}.\n\n${pendingText}`;
+  const hi = ['Hi FORMEK! 🧡', 'أهلاً FORMEK! 🧡'].find(h => pendingText.startsWith(h));
+  const me = TT('wa_this_is', { name });
+  const t = hi ? pendingText.replace(hi, `${hi} ${me}`) : `${TT('wa_hi')} ${me}\n\n${pendingText}`;
   const url = wa(t);
   if (!framed) { window.location.href = url; return; }      /* live site: straight to WhatsApp */
-  wamGo.innerHTML = `<a class="btn full" data-direct href="${url}"${EXT}>Open WhatsApp</a>`;   /* preview: tap to open */
+  wamGo.innerHTML = `<a class="btn full" data-direct href="${url}"${EXT}>${T('open_wa')}</a>`;   /* preview: tap to open */
   wamGo.querySelector('a').focus();
 });
 document.addEventListener('click', e => {
@@ -267,7 +311,7 @@ document.addEventListener('click', e => {
   if (!l || l.hasAttribute('data-direct')) return;
   e.preventDefault();
   let text = ''; try { text = new URL(l.href).searchParams.get('text') || ''; } catch {}
-  askName(text || 'Hi FORMEK! 🧡');
+  askName(text || TT('wa_hi'));
 }, true);
 
 /* ---------- events ---------- */
@@ -282,6 +326,20 @@ document.addEventListener('click', e => {
   else if (t.id === 'backCart') { view = 'cart'; render(); }
 });
 document.addEventListener('submit', e => { if (e.target.id === 'coForm') submit(e); });
+
+/* ---------- floating WhatsApp button: on phones it slides away while scrolling down ---------- */
+{
+  const fab = $('#fab'); let lastY = scrollY, tick = false;
+  addEventListener('scroll', () => {
+    if (tick) return; tick = true;
+    requestAnimationFrame(() => {
+      const y = scrollY, nearEnd = y + innerHeight > document.documentElement.scrollHeight - 140;
+      if (innerWidth <= 760) fab.classList.toggle('away', (y > lastY + 4 && y > 200) || nearEnd);
+      if (Math.abs(y - lastY) > 4) lastY = y;
+      tick = false;
+    });
+  }, { passive: true });
+}
 
 /* ---------- stickers pop in on scroll ---------- */
 const pops = document.querySelectorAll('.pop');

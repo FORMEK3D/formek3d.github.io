@@ -11,11 +11,12 @@
 <meta name="theme-color" content="#0F2431">
 <link rel="icon" href="assets/logo/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/i18n.js"></script>
 </head>
 <body data-page="home">
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
 
 <!-- NAV -->
 <div id="nav"></div>
@@ -32,7 +33,7 @@
 .hero .ctas{display:flex;flex-wrap:wrap;gap:14px}
 .hero .meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;font-size:15px;color:#9fb0ba}
 .hero .meta span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-right:8px;vertical-align:middle}
-.stage{position:relative;aspect-ratio:1;max-width:440px;width:100%;margin-left:auto}
+.stage{position:relative;aspect-ratio:1;max-width:440px;width:100%;margin-inline-start:auto}
 .stage .ring{position:absolute;inset:10%;border:3px solid var(--teal);border-radius:50%}
 .stage .br{position:absolute;width:13%;aspect-ratio:1;border:6px solid var(--orange)}
 .br.tl{top:2%;left:2%;border-right:0;border-bottom:0}.br.tr{top:2%;right:2%;border-left:0;border-bottom:0}
@@ -46,22 +47,65 @@
   <img class="shard" src="assets/elements/shard_teal.webp" alt="" aria-hidden="true">
   <div class="wrap">
     <div>
-      <p class="kicker">3D printing studio · Cairo</p>
-      <h1><span class="w">Form</span><span class="o">your idea.</span></h1>
-      <p class="lead">Original 3D-printed pieces and custom prints, designed, printed and handed to you in Cairo.</p>
+      <p class="kicker" data-t="hero_kicker">3D printing studio · Cairo</p>
+      <h1 lang="en" dir="ltr"><span class="w">Form</span> <span class="o">your idea.</span></h1>
+      <p class="lead" data-t="hero_lead">Original 3D-printed pieces and custom prints, designed, printed and handed to you in Cairo.</p>
       <div class="ctas">
-        <a class="btn" href="shop.html">Shop the drop</a>
-        <a class="btn line" href="print.html">Print your design</a>
+        <a class="btn" href="shop.html" data-t="hero_shop">Shop the drop</a>
+        <a class="btn line" href="print.html" data-t="hero_print">Print your design</a>
       </div>
-      <p class="meta"><span>Pickup around Sheraton</span></p>
+      <p class="meta"><span data-t="hero_pickup">Pickup around Sheraton</span></p>
     </div>
     <div class="stage" aria-hidden="true">
       <div class="ring"></div>
       <i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i>
-      <span class="stamp">Printed in Cairo</span>
-      <span class="bubble pop">Layer by layer!</span>
+      <span class="stamp" data-t="hero_stamp">Printed in Cairo</span>
+      <span class="bubble pop" data-t="hero_bubble">Layer by layer!</span>
       <img class="duo sticker pop" src="assets/stickers/duo_high_five.webp" alt="" width="826" height="640">
     </div>
+  </div>
+</section>
+
+<!-- MEET THE CREW -->
+<style>
+.crew{background:var(--grey);padding:clamp(40px,6vw,72px) 0}
+.crew .chead{text-align:center;margin-bottom:clamp(24px,4vw,44px)}
+.crew .chead .kicker{color:var(--orange-deep)}
+.crew .chead h2{font-size:clamp(34px,5vw,58px)}
+.cgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.ccard{background:var(--white);border-radius:var(--r-card);padding:clamp(20px,2.4vw,28px);text-align:center;border:3px solid transparent;transition:transform .18s,border-color .18s}
+.ccard:hover{transform:translateY(-6px) rotate(-1deg);border-color:var(--navy)}
+.ccard .face{height:clamp(150px,15vw,200px);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.ccard .face img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.ccard h3{font-size:clamp(28px,3vw,38px)}
+.ccard .role{display:inline-block;margin:8px 0 12px;background:var(--navy);color:var(--orange);border-radius:var(--r-pill);padding:6px 14px;font:800 13px/1 var(--font);text-transform:uppercase;letter-spacing:.03em}
+.ccard.c-teal .role{background:var(--teal);color:var(--navy)}
+.ccard.c-orange .role{background:var(--orange);color:var(--navy)}
+.ccard p{color:var(--muted);font-size:16px;max-width:30ch;margin:0 auto}
+.crew .cline2{text-align:center;margin-top:clamp(20px,3vw,32px);font-weight:800;color:var(--navy)}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr;gap:12px}.ccard{display:grid;grid-template-columns:104px 1fr;column-gap:16px;align-items:center;text-align:start;padding:16px 18px}.ccard .face{height:128px;margin:0;grid-row:span 3}.ccard h3,.ccard .role,.ccard p{justify-self:start}.ccard .role{margin:6px 0 8px}.ccard p{margin:0;font-size:15px}}
+</style>
+<section class="crew" id="crew" aria-labelledby="crewH">
+  <div class="wrap">
+    <div class="chead"><p class="kicker" data-t="crew_kicker">The FORMEK crew</p><h2 id="crewH" data-t="crew_h">Meet the <span class="o">crew</span></h2></div>
+    <ul class="cgrid">
+      <li class="ccard c-teal">
+        <div class="face"><picture class="pc"><source srcset="assets/stickers/blobby-idea.webp" type="image/webp"><img class="sticker" src="assets/stickers/blobby-idea.png" alt="Blobby, a teal blob in sunglasses, shocked by a new idea" data-t-alt="blobby_alt" width="354" height="600" loading="lazy"></picture></div>
+        <h3 lang="en">Blobby</h3><span class="role" data-t="blobby_role">The idea guy</span>
+        <p data-t="blobby_p">Too many ideas. Some of them are great.</p>
+      </li>
+      <li class="ccard">
+        <div class="face"><picture class="pc"><source srcset="assets/stickers/mau-check.webp" type="image/webp"><img class="sticker" src="assets/stickers/mau-check.png" alt="Mau, a navy cat with orange eyes, checking a print with a magnifying glass" data-t-alt="mau_alt" width="455" height="600" loading="lazy"></picture></div>
+        <h3 lang="en">Mau</h3><span class="role" data-t="mau_role">The critic</span>
+        <p data-t="mau_p">Every print passes her inspection. Her best review: '...acceptable.'</p>
+      </li>
+      <li class="ccard c-orange">
+        <div class="face"><picture class="pc"><source srcset="assets/stickers/otto-wave.webp" type="image/webp"><img class="sticker" src="assets/stickers/otto-wave.png" alt="Otto, a grey owl with orange glasses and headphones, waving" data-t-alt="otto_alt" width="567" height="600" loading="lazy"></picture></div>
+        <h3 lang="en">Otto</h3><span class="role" data-t="otto_role">The tech guy</span>
+        <p data-t="otto_p">Runs the site and your orders. Says little. Gets it done. 'Noted.'</p>
+      </li>
+    </ul>
+    <p class="cline2" data-t="crew_line">Blobby brings the idea. Mau approves it. Otto brings it to you.</p>
   </div>
 </section>
 
@@ -73,7 +117,7 @@
 .pctl{display:flex;gap:10px}
 .pctl button{width:48px;height:48px;border-radius:50%;border:3px solid var(--navy);background:var(--white);color:var(--navy);font:900 20px/1 var(--font);cursor:pointer}
 .pctl button:hover{background:var(--navy);color:var(--white)}
-.track{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:28px;scroll-behavior:smooth}
+.track{direction:ltr;display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:28px;scroll-behavior:smooth}
 .track::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;position:relative;overflow:hidden;display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:20px;min-height:clamp(340px,34vw,440px);padding:clamp(28px,4vw,56px)}
 .slide .kicker{margin-bottom:10px}
@@ -99,7 +143,8 @@
 .adlink{display:block}
 .slide.ad .cta{position:absolute;left:3.4%;bottom:11%}
 .slide.ad .cta .btn{font-size:clamp(14px,1.3vw,18px)}
-.pbar{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
+html[lang=ar] .slide.ad .cta .btn{font-size:clamp(16px,1.4vw,19px)}
+.pbar{direction:ltr;display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
 .pbar .dots{margin:0}
 .pbtn{width:44px;height:44px;border-radius:50%;border:3px solid var(--navy);background:var(--white);color:var(--navy);font:900 18px/1 var(--font);cursor:pointer}
 .pbtn:hover{background:var(--navy);color:var(--white)}
@@ -111,31 +156,31 @@
 .dots button[aria-current=true]{width:46px}.dots button[aria-current=true]::before{width:34px;background:var(--orange)}
 @media(max-width:760px){.slide{grid-template-columns:1fr;min-height:0;padding:26px 22px 0;gap:0}.slide .art{max-width:200px;margin-top:4px}.slide .art img.sticker{max-height:220px}.slide p{margin:12px 0 18px}.pctl{display:none}.slide .stamp{display:none}.prod .art{max-width:240px}}
 </style>
-<section class="promo" id="promo" aria-roledescription="carousel" aria-label="FORMEK offers">
+<section class="promo" id="promo" aria-roledescription="carousel" aria-label="FORMEK offers" data-t-aria="promo_aria">
   <div class="wrap">
         <div class="track" id="pTrack" tabindex="0">
-      <article class="slide ad" aria-roledescription="slide">
-        <a class="adlink" href="https://wa.me/201001106774?text=Hi%20FORMEK%21%20%F0%9F%A7%A1%20I%27d%20like%20a%20custom%20print.%0A%0AWhat%20I%20have%3A%20%28file%20%2F%20photo%20%2F%20idea%29%0ASize%3A%0AColour%3A%0AQuantity%3A%0ANeeded%20by%3A" tabindex="-1" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/ads/1_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/1_d.webp?v=2" alt="Got an idea? We print it." width="2400" height="860"></picture></a>
-        <div class="cta"><a class="btn navy" data-wa="Hi FORMEK! 🧡 I'd like a custom print.\n\nWhat I have: (file / photo / idea)\nSize:\nColour:\nQuantity:\nNeeded by:" href="https://wa.me/201001106774?text=Hi%20FORMEK%21%20%F0%9F%A7%A1%20I%27d%20like%20a%20custom%20print.%0A%0AWhat%20I%20have%3A%20%28file%20%2F%20photo%20%2F%20idea%29%0ASize%3A%0AColour%3A%0AQuantity%3A%0ANeeded%20by%3A">Send us your file</a></div>
+      <article class="slide ad" dir="ltr" aria-roledescription="slide">
+        <a class="adlink" href="https://wa.me/201001106774?text=Hi%20FORMEK%21%20%F0%9F%A7%A1%20I%27d%20like%20a%20custom%20print.%0A%0AWhat%20I%20have%3A%20%28file%20%2F%20photo%20%2F%20idea%29%0ASize%3A%0AColour%3A%0AQuantity%3A%0ANeeded%20by%3A" tabindex="-1"><picture><source media="(max-width:760px)" srcset="assets/ads/1_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/1_d.webp?v=2" alt="FORMEK ad: Got an idea? We print it. Send us your 3D file, photo or idea." data-t-alt="ad1_alt" width="2400" height="860"></picture></a>
+        <div class="cta"><a class="btn navy" data-t="ad_file" data-t-wa="wa_custom" data-wa="Hi FORMEK! 🧡 I'd like a custom print.\n\nWhat I have: (file / photo / idea)\nSize:\nColour:\nQuantity:\nNeeded by:" href="https://wa.me/201001106774?text=Hi%20FORMEK%21%20%F0%9F%A7%A1%20I%27d%20like%20a%20custom%20print.%0A%0AWhat%20I%20have%3A%20%28file%20%2F%20photo%20%2F%20idea%29%0ASize%3A%0AColour%3A%0AQuantity%3A%0ANeeded%20by%3A">Send us your file</a></div>
       </article>
-      <article class="slide ad" aria-roledescription="slide">
-        <a class="adlink" href="shop.html" tabindex="-1" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/ads/2_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/2_d.webp?v=2" alt="Designed here. Printed here." width="2400" height="860" loading="lazy"></picture></a>
-        <div class="cta"><a class="btn" href="shop.html">Shop now</a></div>
+      <article class="slide ad" dir="ltr" aria-roledescription="slide">
+        <a class="adlink" href="shop.html" tabindex="-1"><picture><source media="(max-width:760px)" srcset="assets/ads/2_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/2_d.webp?v=2" alt="FORMEK ad: Designed here. Printed here. Original 3D-printed pieces from Cairo." data-t-alt="ad2_alt" width="2400" height="860" loading="lazy"></picture></a>
+        <div class="cta"><a class="btn" href="shop.html" data-t="ad_shop">Shop now</a></div>
       </article>
-      <article class="slide ad" aria-roledescription="slide">
-        <a class="adlink" href="gifts.html" tabindex="-1" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/ads/3_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/3_d.webp?v=2" alt="A gift nobody else has." width="2400" height="860" loading="lazy"></picture></a>
-        <div class="cta"><a class="btn navy" href="gifts.html">Design your gift</a></div>
+      <article class="slide ad" dir="ltr" aria-roledescription="slide">
+        <a class="adlink" href="gifts.html" tabindex="-1"><picture><source media="(max-width:760px)" srcset="assets/ads/3_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/3_d.webp?v=2" alt="FORMEK ad: A gift nobody else has. Custom 3D-printed gifts." data-t-alt="ad3_alt" width="2400" height="860" loading="lazy"></picture></a>
+        <div class="cta"><a class="btn navy" href="gifts.html" data-t="ad_gift">Design your gift</a></div>
       </article>
-      <article class="slide ad" aria-roledescription="slide">
-        <a class="adlink" href="shop.html" tabindex="-1" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/ads/4_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/4_d.webp?v=2" alt="Every print is cat approved." width="2400" height="860" loading="lazy"></picture></a>
-        <div class="cta"><a class="btn" href="shop.html">Shop now</a></div>
+      <article class="slide ad" dir="ltr" aria-roledescription="slide">
+        <a class="adlink" href="shop.html" tabindex="-1"><picture><source media="(max-width:760px)" srcset="assets/ads/4_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/4_d.webp?v=2" alt="FORMEK ad: Every print is cat approved. Mau checks every piece." data-t-alt="ad4_alt" width="2400" height="860" loading="lazy"></picture></a>
+        <div class="cta"><a class="btn" href="shop.html" data-t="ad_shop">Shop now</a></div>
       </article>
-      <article class="slide ad" aria-roledescription="slide">
-        <a class="adlink" href="shop.html" tabindex="-1" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="assets/ads/5_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/5_d.webp?v=2" alt="Add to cart. Send on WhatsApp. Done." width="2400" height="860" loading="lazy"></picture></a>
-        <div class="cta"><a class="btn" href="shop.html">Start shopping</a></div>
+      <article class="slide ad" dir="ltr" aria-roledescription="slide">
+        <a class="adlink" href="shop.html" tabindex="-1"><picture><source media="(max-width:760px)" srcset="assets/ads/5_m.webp?v=2" width="1080" height="1350"><img src="assets/ads/5_d.webp?v=2" alt="FORMEK ad: Add to cart. Send on WhatsApp. Done." data-t-alt="ad5_alt" width="2400" height="860" loading="lazy"></picture></a>
+        <div class="cta"><a class="btn" href="shop.html" data-t="ad_start">Start shopping</a></div>
       </article>
     </div>
-    <div class="pbar"><button class="pbtn" id="pPrev" aria-label="Previous slide">←</button><div class="dots" id="pDots" role="group" aria-label="Choose slide"></div><button class="pbtn" id="pNext" aria-label="Next slide">→</button></div>
+    <div class="pbar"><button class="pbtn" id="pPrev" aria-label="Previous" data-t-aria="prev">←</button><div class="dots" id="pDots" role="group" aria-label="Choose slide" data-t-aria="choose_slide"></div><button class="pbtn" id="pNext" aria-label="Next" data-t-aria="next">→</button></div>
   </div>
 </section>
 
@@ -144,22 +189,24 @@
 .how{background:var(--grey);text-align:center}
 .how h2{margin-bottom:clamp(32px,5vw,56px)}
 .how ol{list-style:none;padding:0;margin:0 0 32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.how li img{height:clamp(110px,11vw,150px);width:auto;margin:0 auto 12px}
+.how li img{height:clamp(110px,11vw,150px);width:auto;max-width:100%;object-fit:contain;margin:0 auto 12px}
+.how ol{counter-reset:step}.how li{counter-increment:step}
 .how li h3{margin-bottom:8px}
+.how li h3::before{content:counter(step);content:counter(step)/"";display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--orange);color:var(--navy);font-size:.8em;margin-inline-end:.45em;vertical-align:.12em;line-height:1}
 .how li p{color:var(--muted);max-width:26ch;margin:0 auto;font-size:16px}
 .how .squig{width:150px;margin:0 auto 22px}
-@media(max-width:700px){.how ol{grid-template-columns:1fr;gap:16px;text-align:left}.how li{display:grid;grid-template-columns:72px 1fr;column-gap:16px;align-items:center}.how li img{height:84px;margin:0}.how li p{margin:0;max-width:none}.how .squig{display:none}}
+@media(max-width:700px){.how ol{grid-template-columns:1fr;gap:16px;text-align:start}.how li{display:grid;grid-template-columns:72px 1fr;column-gap:16px;align-items:center}.how li img{height:84px;width:72px;margin:0}.how li p{margin:0;max-width:none}.how .squig{display:none}}
 </style>
 <section class="sec how" id="how">
   <div class="wrap">
     <img class="squig" src="assets/elements/squiggle_teal.webp" alt="" aria-hidden="true">
-    <h2>How to order</h2>
+    <h2 data-t="how_h">How to order</h2>
     <ol>
-      <li><img class="sticker" src="assets/stickers/blobby_pointing_you.webp" alt="" width="469" height="640"><h3>1. Pick</h3></li>
-      <li><img class="sticker" src="assets/stickers/blobby_dm_to_order.webp" alt="" width="478" height="640"><h3>2. Order</h3></li>
-      <li><img class="sticker" src="assets/stickers/blobby_gift_box.webp" alt="" width="464" height="640"><h3>3. Pick up</h3></li>
+      <li><img class="sticker" src="assets/stickers/blobby_pointing_you.webp" alt="Blobby pointing at you" data-t-alt="how_1_alt" width="469" height="640"><h3 data-t="how_1">Pick</h3></li>
+      <li><picture class="pc"><source srcset="assets/stickers/otto-phone.webp" type="image/webp"><img class="sticker" src="assets/stickers/otto-phone.png" alt="Otto holding a phone to take your order" data-t-alt="how_2_alt" width="600" height="517" loading="lazy"></picture><h3 data-t="how_2">Order</h3></li>
+      <li><picture class="pc"><source srcset="assets/stickers/otto-handing-box.webp" type="image/webp"><img class="sticker" src="assets/stickers/otto-handing-box.png" alt="Otto handing over a box" data-t-alt="how_3_alt" width="589" height="600" loading="lazy"></picture><h3 data-t="how_3">Pick up</h3></li>
     </ol>
-    <a class="btn" data-wa="Hi FORMEK! 🧡 I have a question about ordering." href="https://wa.me/201001106774?text=Hi%20FORMEK%21%20%F0%9F%A7%A1%20I%20have%20a%20question%20about%20ordering.">Message us</a>
+    <a class="btn" data-t="msg_us" data-t-wa="wa_question" data-wa="Hi FORMEK! 🧡 I have a question about ordering." href="https://wa.me/201001106774?text=Hi%20FORMEK%21%20%F0%9F%A7%A1%20I%20have%20a%20question%20about%20ordering.">Message us</a>
   </div>
 </section>
 
@@ -170,6 +217,7 @@
 
 <!-- CART DRAWER -->
 <script src="js/config.js"></script>
+<script src="js/products.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/app.js"></script>
 </body>

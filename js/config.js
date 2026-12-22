@@ -1,17 +1,28 @@
 /* FORMEK site settings.
-   Products stay empty until they come from the Google Sheet (online phase).
-   Each product: {id, name, category, size, material, price, status, readyIn, description, photos:[...], featured}
-   status: "Ready to order" | "Made to order" | "Sold out" */
+   Products live in js/products.js. */
 window.FORMEK = {
   whatsapp: "201001106774",
   whatsappDisplay: "0100 110 6774",
   instagram: "formek.3d",
-  pickup: "Pickup around Sheraton, Cairo",
+  /* TikTok: put the full link here when the account is ready, e.g. "https://www.tiktok.com/@formek.3d".
+     While it is empty the footer shows "TikTok · coming soon". */
+  tiktok: "",
   maxQty: 15,
   categories: ["Figures", "Desk & Home", "Gifts", "Keychains"],
   orderEndpoint: "",          /* Apps Script URL — added in the online phase */
+
   /* Custom gifts page: one entry per gift design the customer can pick.
-     { id: "name-keychain", name: "Name keychain", desc: "Any name, any colour", photo: "assets/gifts/name-keychain.webp" } */
+     { id: "name-keychain", name: "Name keychain", name_ar: "ميدالية باسمك", desc: "Any name, any colour", desc_ar: "أي اسم، أي لون", photo: "assets/gifts/name-keychain.webp" } */
   gifts: [],
-  products: []
+
+  /* Print service FAQ.
+     >>> FILL IN: write each answer in a_en (English) and a_ar (Arabic).
+     While an answer is empty, the site shows "Answer coming soon. Ask us on WhatsApp meanwhile." */
+  faq: [
+    { q_en: "What materials do you use?",   q_ar: "بتستخدموا خامات إيه؟",      a_en: "", a_ar: "" },
+    { q_en: "What sizes can you print?",    q_ar: "بتطبعوا مقاسات قد إيه؟",     a_en: "", a_ar: "" },
+    { q_en: "How much does it cost?",       q_ar: "التكلفة كام؟",               a_en: "", a_ar: "" },
+    { q_en: "How long does it take?",       q_ar: "بياخد وقت قد إيه؟",          a_en: "", a_ar: "" },
+    { q_en: "What files do you accept?",    q_ar: "بتقبلوا ملفات إيه؟",         a_en: "", a_ar: "" }
+  ]
 };

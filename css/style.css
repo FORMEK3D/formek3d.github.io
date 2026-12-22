@@ -200,3 +200,87 @@ html.mobile-view body{overflow:hidden}
 .wx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--grey);color:var(--navy);font:800 18px/1 var(--font);cursor:pointer}
 .wnum{margin-top:14px;font-size:13px;color:var(--muted)}
 .wnum b{color:var(--navy)}
+
+/* ======== Crew update: shared additions ======== */
+picture.pc{display:contents}
+.shopempty{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,48px);align-items:center;background:var(--grey);border-radius:var(--r-card);padding:clamp(24px,4vw,48px)}
+.shopempty img{width:clamp(130px,16vw,210px)}
+.shopempty h2,.shopempty .h2{font-size:clamp(28px,4vw,44px);margin-bottom:14px}
+.shopempty p{color:var(--muted);max-width:44ch;margin-bottom:24px}
+.shopempty .ctas2{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:640px){.shopempty{grid-template-columns:1fr;text-align:center}.shopempty img{margin:0 auto}.shopempty p{margin-inline:auto}.shopempty .ctas2{justify-content:center}}
+
+/* product cards link to the product page */
+.card .ph{text-decoration:none}
+.card h3 a{text-decoration:none;color:inherit}
+.card h3 a:hover{color:var(--orange-deep)}
+.card .badge{left:auto;inset-inline-start:clamp(12px,1.6vw,20px)}
+
+/* language switch */
+.langbtn{flex:none;min-width:48px;height:46px;padding:0 12px;border-radius:12px;border:2px solid var(--navy-grid);background:transparent;color:var(--white);font:800 15px/1 'Cairo','Montserrat',system-ui,sans-serif;cursor:pointer}
+.langbtn:hover{border-color:var(--orange);color:var(--orange)}
+.langbtn[lang=en]{font-family:'Montserrat',system-ui,sans-serif}
+@media(max-width:900px){.nav .wrap{gap:10px}}
+@media(max-width:420px){.nav .logo img{width:118px}.langbtn{min-width:44px;padding:0 8px}.burger{width:44px}}
+
+/* footer: crew sticker never overlaps the text */
+.foot .top{grid-template-columns:1.3fr repeat(3,minmax(0,1fr)) 170px;align-items:start}
+.foot .fcrew{order:5;align-self:end}
+.foot .fcrew img{width:100%;max-width:170px;margin-inline-start:auto}
+.foot .soon{color:#8396a1}
+@media(max-width:900px){
+  .foot .top{grid-template-columns:1fr 1fr}
+  .foot .fcrew{order:-1;grid-column:1/-1}
+  .foot .fcrew img{max-width:150px;margin:0 auto}
+  .foot{padding-bottom:96px}
+}
+
+/* floating WhatsApp button with Otto */
+.fab{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.fabbtn{pointer-events:auto;display:block;width:64px;height:64px;border-radius:50%;background:var(--teal);border:3px solid var(--white);box-shadow:0 6px 18px rgba(15,36,49,.35),0 0 0 3px var(--navy);overflow:hidden;transition:transform .15s}
+.fabbtn:hover{transform:scale(1.07)}
+.fabbtn img{width:118%;max-width:none;height:auto;margin:8px 0 0 -6%}
+.fabbub{pointer-events:auto;position:relative;order:-1;margin-bottom:12px;background:var(--white);color:var(--navy);border:3px solid var(--navy);border-radius:16px;padding:10px 40px 10px 14px;font:800 14px/1.3 var(--font);box-shadow:var(--shadow-hard);max-width:200px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.fabbub.on{opacity:1;transform:none}
+.fabbub[hidden]{display:none}
+.fabbub::after{content:"";position:absolute;right:-10px;bottom:14px;width:14px;height:14px;background:var(--white);border:solid var(--navy);border-width:3px 3px 0 0;transform:rotate(45deg)}
+.fabx{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:var(--grey);color:var(--navy);font:800 13px/1 var(--font);cursor:pointer}
+body.lock .fab{display:none}
+html.mobile-view .fab{display:none}
+
+/* add-to-cart toast with Otto */
+.toast{display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px)}
+.toast.otto{padding:8px 22px 8px 10px;background:var(--navy);border:3px solid var(--orange)}
+.toast .ti{flex:none;width:44px;height:44px;border-radius:50%;background:var(--white);overflow:hidden;display:grid;place-items:center}
+.toast .ti[hidden]{display:none}
+.toast .ti img{width:40px;height:auto}
+@media(max-width:640px){.toast{bottom:92px;font-size:14px}}
+
+/* ======== Arabic (right-to-left) ======== */
+html[lang=ar]{--font:'Cairo','Montserrat',system-ui,sans-serif}
+html[lang=ar] [lang=en]{--font:'Montserrat',system-ui,sans-serif;font-family:var(--font)}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{line-height:1.25;letter-spacing:0}
+html[lang=ar] h1[lang=en]{line-height:.95}
+html[lang=ar] .kicker,html[lang=ar] .badge,html[lang=ar] .nav ul a,html[lang=ar] .foot h4{letter-spacing:0}
+html[lang=ar] .bubble,html[lang=ar] .stamp{line-height:1.3}
+html[dir=rtl] .drawer{right:auto;left:0;transform:translateX(-105%);box-shadow:20px 0 40px rgba(0,0,0,.25)}
+html[dir=rtl] .drawer.on{transform:none}
+html[dir=rtl] .wbox label,html[dir=rtl] .wbox .err{text-align:right}
+html[dir=rtl] .wx{right:auto;left:10px}
+html[dir=rtl] .shard{right:auto;left:0;transform:scaleX(-1)}
+html[dir=rtl] .fabbub{padding:10px 14px 10px 40px}
+html[dir=rtl] .fabx{right:auto;left:4px}
+html[dir=rtl] .toast.otto{padding:8px 10px 8px 22px}
+.fab{direction:ltr}
+html[dir=rtl] .fabbub{direction:rtl}
+html[dir=rtl] .skip{left:auto;right:-999px}
+html[dir=rtl] .skip:focus{right:8px}
+html[dir=rtl] .hp{left:auto;right:-9999px}
+picture.pc>source{display:none}
+html[lang=ar] .btn{font-size:calc(var(--btn) + 1px)}
+html[dir=rtl] .foot .tag,html[dir=rtl] .hero h1{text-align:right}
+.fab{transition:transform .25s ease,opacity .25s ease}
+.fab.away{transform:translateY(120px);opacity:0;pointer-events:none}
+.fab.away *{pointer-events:none}
+.toast{width:max-content;white-space:nowrap}
+@media(max-width:400px){.toast{white-space:normal}}

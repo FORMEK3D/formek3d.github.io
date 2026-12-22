@@ -9,11 +9,12 @@
 <meta name="theme-color" content="#0F2431">
 <link rel="icon" href="assets/logo/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/i18n.js"></script>
 </head>
 <body data-page="gifts">
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
 <div id="nav"></div>
 
 <main id="main">
@@ -31,10 +32,10 @@
 <section class="ghead">
   <div class="wrap">
     <div>
-      <a class="backbtn onlight" href="index.html" data-back>← Back</a>
-      <p class="kicker">Custom gifts</p>
-      <h1>A gift nobody <span>else has.</span></h1>
-      <p class="sub">Pick a design you like. We make it yours.</p>
+      <a class="backbtn onlight" href="index.html" data-back data-t="back">← Back</a>
+      <p class="kicker" data-t="gifts_kicker">Custom gifts</p>
+      <h1 data-t="gifts_h">A gift nobody <span>else has.</span></h1>
+      <p class="sub" data-t="gifts_sub">Pick a design you like. We make it yours.</p>
     </div>
     <img class="art sticker" src="assets/stickers/blobby_gift_box.webp" alt="" aria-hidden="true" width="464" height="640">
   </div>
@@ -60,11 +61,11 @@
   <div class="wrap">
     <div class="grid" id="giftGrid" hidden></div>
     <div class="shopempty" id="giftEmpty" hidden>
-      <img class="sticker" src="assets/stickers/blobby_gift_box.webp" alt="" aria-hidden="true" width="464" height="640">
+      <picture class="pc"><source srcset="assets/stickers/otto-thinking.webp" type="image/webp"><img class="sticker" src="assets/stickers/otto-thinking.png" alt="Otto thinking" data-t-alt="otto_thinking_alt" width="535" height="600"></picture>
       <div>
-        <h2>Gift designs are on the way.</h2>
-        <p>Have something in mind already? Tell us on WhatsApp and we'll design it for you.</p>
-        <div class="ctas2"><a class="btn" data-wa="Hi FORMEK! 🧡 I'd like a custom gift." href="https://wa.me/201001106774?text=Hi%20FORMEK%21%20%F0%9F%A7%A1%20I%27d%20like%20a%20custom%20gift.">Ask for a gift</a></div>
+        <h2 data-t="gifts_empty_t">Otto is preparing the gift designs.</h2>
+        <p data-t="gifts_empty_p">Tell us your idea on WhatsApp.</p>
+        <div class="ctas2"><a class="btn" data-t="ask_gift" data-t-wa="wa_gift" data-wa="Hi FORMEK! 🧡 I'd like a custom gift." href="https://wa.me/201001106774?text=Hi%20FORMEK%21%20%F0%9F%A7%A1%20I%27d%20like%20a%20custom%20gift.">Ask for a gift</a></div>
       </div>
     </div>
   </div>
@@ -73,6 +74,7 @@
 
 <div id="foot"></div>
 <script src="js/config.js"></script>
+<script src="js/products.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/app.js"></script>
 <script src="js/gifts.js"></script>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product | FORMEK 3D Printing Studio</title>
+<meta name="claude:search" content="FORMEK product page: one 3D-printed piece from the Cairo studio with a photo gallery, price, size and an add-to-cart button. Orders are sent on WhatsApp. Navy, orange and teal brand look.">
+<meta name="description" content="A 3D-printed piece by FORMEK, Cairo. Add it to your cart and order on WhatsApp. Pickup around Sheraton.">
+<meta name="theme-color" content="#0F2431">
+<link rel="icon" href="assets/logo/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/i18n.js"></script>
+</head>
+<body data-page="shop">
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+<div id="nav"></div>
+<main id="main">
+<style>
+.pdbar{background:var(--navy);padding:14px 0}
+.pdbar .backbtn{margin:0}
+.pdsec{padding:clamp(24px,4vw,56px) 0 var(--sec)}
+.pdetail{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,64px);align-items:start}
+.gmain{position:relative;aspect-ratio:4/5;background:var(--grey);border-radius:var(--r-card);overflow:hidden;display:grid;place-items:center}
+.gmain img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gmain .badge{position:absolute;top:16px;inset-inline-start:16px;z-index:2}
+.gmain .stamp{position:absolute;top:40%;left:50%;translate:-50% 0;background:var(--grey);white-space:nowrap}
+.thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding:3px}
+.thumb{flex:none;width:76px;height:76px;padding:0;border-radius:14px;border:3px solid var(--grey);background:var(--grey);overflow:hidden;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.thumb[aria-pressed=true]{border-color:var(--orange)}
+.pinfo h1{font-size:clamp(34px,4.4vw,60px)}
+.pprice{font:900 clamp(28px,3vw,40px)/1 var(--font);color:var(--orange);margin:18px 0 20px}
+.pdesc{color:var(--muted);margin-bottom:20px;max-width:52ch;white-space:pre-line}
+.specs{margin:0 0 24px;display:grid;gap:8px}
+.specs div{display:flex;gap:12px;border-bottom:2px solid var(--grey);padding:8px 0}
+.specs dt{font-weight:800;text-transform:uppercase;font-size:14px;min-width:96px}
+.specs dd{margin:0;color:var(--muted)}
+.pinfo .pick{margin:14px 0 0}
+@media(max-width:820px){.pdetail{grid-template-columns:1fr}}
+</style>
+<div class="pdbar"><div class="wrap"><a class="backbtn" href="shop.html" data-back data-t="back">← Back</a></div></div>
+<section class="pdsec"><div class="wrap" id="productView"></div></section>
+</main>
+<div id="foot"></div>
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
