@@ -310,3 +310,12 @@ html[dir=rtl] .foot .tag,html[dir=rtl] .hero h1{text-align:right}
 .prod .art.cut{max-width:none;margin:0}
 .prod .cut .ph{aspect-ratio:9/20}
 }
+
+/* sale */
+.salebar{position:relative;z-index:3;margin:0;background:var(--orange);color:var(--navy);text-align:center;padding:12px 16px;font:700 15px/1.4 var(--font)}
+.salebar b{font-weight:900;margin-inline-end:8px}
+.price s,.pprice s,.lp s{color:var(--muted);font-size:.72em;font-weight:700;margin-inline-end:4px}
+.price .now,.pprice .now,.lp .now{font-weight:900}
+.off{display:inline-block;margin-top:6px;background:var(--navy);color:#fff;border-radius:8px;padding:4px 7px;font:800 12px/1 var(--font);vertical-align:middle}
+@media(max-width:640px){.salebar b,.salebar span{display:block;margin:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -9,6 +9,10 @@ window.FORMEK = {
   tiktok: "",
   /* Home slider: false = ads only, true = the 3 newest products first, then the ads. */
   productsInSlider: false,
+  /* SALE on every product. It ends by itself at `ends` (Cairo time, +02:00 in winter).
+     Prices in js/products.js stay the ORIGINAL prices. To stop a sale early, set percent to 0. */
+  sale: { percent: 20, ends: "2026-12-27T19:00:00+02:00",
+          until_en: "Sunday 27 December, 7 PM", until_ar: "الأحد 27 ديسمبر، 7 مساءً" },
   maxQty: 15,
   categories: ["Figures", "Desk & Home", "Gifts", "Keychains"],
   orderEndpoint: "",          /* Apps Script URL — added in the online phase */

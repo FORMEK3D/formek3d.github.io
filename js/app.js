@@ -37,6 +37,21 @@ burger.addEventListener('click', () => burger.setAttribute('aria-expanded', nav.
 $('#menu').addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); } });
 
 /* ---------- products (from js/products.js) ---------- */
+/* sale (js/config.js): runs until its end time. Before the opening, visitors only see the countdown,
+   so a page opened early already has the sale ready when the countdown finishes. */
+const S = C.sale || {}, saleEnd = Date.parse(S.ends);
+const saleOn = () => S.percent > 0 && Date.now() < saleEnd;
+const priceNow = p => saleOn() ? Math.round(Number(p.price || 0) * (100 - S.percent) / 100) : Number(p.price || 0);
+const priceHTML = p => saleOn()
+  ? `<span class="sr">${T('sale_was')} </span><s>${egp(p.price)}</s> <span class="sr">${T('sale_now')} </span><b class="now">${egp(priceNow(p))}</b> <span class="off" dir="ltr">-${S.percent}%</span>`
+  : egp(p.price);
+if (saleOn() && (window.FORMEK_PRODUCTS || []).length) {
+  const bar = document.createElement('p'); bar.className = 'salebar';
+  bar.innerHTML = `<b>${esc(TT('sale_h', { n: S.percent }))}</b> <span>${esc(TT('sale_until', { t: lang === 'ar' ? S.until_ar : S.until_en }))}</span>`;
+  $('#main').prepend(bar);
+  if (saleEnd - Date.now() < 2e9) setTimeout(() => location.reload(), saleEnd - Date.now() + 1000);
+}
+
 const products = (window.FORMEK_PRODUCTS || []).map(p => p && ({ ...p, name_en: p.name_en || p.name, description_en: p.description_en || p.description }))
   .filter(p => p && p.id && p.name_en).map(p => ({
   ...p, images: Array.isArray(p.images) ? p.images.filter(Boolean) : (p.images ? [p.images] : [])
@@ -60,7 +75,7 @@ function card(p) {
     ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
     <a class="ph" href="${pLink(p)}" aria-label="${esc(TT('view', { name: pName(p) }))}">${img}</a>${sold ? `<span class="stamp">${T('sold_out')}</span>` : ''}
     <h3><a href="${pLink(p)}">${esc(pName(p))}</a></h3><p class="spec" dir="auto">${esc([p.size, p.category && catName(p.category)].filter(Boolean).join(' · '))}</p>
-    <p class="price">${egp(p.price)}</p>
+    <p class="price">${priceHTML(p)}</p>
     ${action}</article>`;
 }
 
@@ -71,7 +86,7 @@ if (track) {
   track.insertAdjacentHTML('afterbegin', newest.map(p => `<article class="slide s-navy prod" dir="${I.rtl ? 'rtl' : 'ltr'}" aria-roledescription="slide">
     <div><p class="kicker">${esc(p.badge || TT('new_drop'))}</p><h3><span>${esc(pName(p))}</span></h3>
       <p>${esc(pDesc(p) || [p.size, p.category && catName(p.category)].filter(Boolean).join(' · '))}</p>
-      <span class="price">${egp(p.price)}</span><button class="btn" data-add="${esc(p.id)}">${T('add_cart')}</button></div>
+      <span class="price">${priceHTML(p)}</span><button class="btn" data-add="${esc(p.id)}">${T('add_cart')}</button></div>
     <a class="art${p.cutout ? ' cut' : ''}" href="${pLink(p)}"><div class="ph"><i class="ring"></i>
       <i class="br" style="top:0;left:0;border-right:0;border-bottom:0"></i><i class="br" style="top:0;right:0;border-left:0;border-bottom:0"></i>
       <i class="br" style="bottom:0;left:0;border-right:0;border-top:0"></i><i class="br" style="bottom:0;right:0;border-left:0;border-top:0"></i>
@@ -144,7 +159,7 @@ if (pv) {
       <div class="pinfo">
         ${p.category ? `<p class="kicker">${esc(catName(p.category))}</p>` : ''}
         <h1>${esc(pName(p))}</h1>
-        <p class="pprice">${egp(p.price)}</p>
+        <p class="pprice">${priceHTML(p)}</p>
         ${pDesc(p) ? `<p class="pdesc" dir="auto">${esc(pDesc(p))}</p>` : ''}
         <dl class="specs">${p.size ? `<div><dt>${T('size')}</dt><dd dir="ltr">${esc(p.size)}</dd></div>` : ''}${p.category ? `<div><dt>${T('category')}</dt><dd>${esc(catName(p.category))}</dd></div>` : ''}</dl>
         ${sold ? `<a class="btn navy full" href="${wa(TT('wa_restock', { name: enName(p) }))}"${EXT}>${T('ask_restock')}</a>` : `<button class="btn full" data-add="${esc(p.id)}">${T('add_cart')}</button>`}
@@ -176,7 +191,7 @@ for (const id in cart) if (!canBuy(byId(id))) delete cart[id];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch {} };
 const lines = () => Object.entries(cart).map(([id, q]) => ({ p: byId(id), q })).filter(l => l.p);
 const count = () => lines().reduce((s, l) => s + l.q, 0);
-const total = () => lines().reduce((s, l) => s + l.q * Number(l.p.price || 0), 0);
+const total = () => lines().reduce((s, l) => s + l.q * priceNow(l.p), 0);
 const toast = (html, otto, ms = 1800) => {
   const t = $('#toast'); $('#toastTxt').innerHTML = html; $('#toastImg').hidden = !otto;
   t.classList.toggle('otto', !!otto); t.classList.add('on');
@@ -214,12 +229,12 @@ function render() {
   }
   body.innerHTML = ls.map(({ p, q }) => `<div class="cline">
     <div class="th">${p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : ''}</div>
-    <div><h3>${esc(pName(p))}</h3><p class="lp">${egp(p.price)}</p>
+    <div><h3>${esc(pName(p))}</h3><p class="lp">${priceHTML(p)}</p>
       <div class="qty"><button data-dec="${esc(p.id)}" aria-label="${esc(TT('less'))} ${esc(pName(p))}">−</button><span>${q}</span>
       <button data-inc="${esc(p.id)}" aria-label="${esc(TT('more'))} ${esc(pName(p))}" ${q >= C.maxQty ? 'disabled' : ''}>+</button></div>
       ${q >= C.maxQty ? `<p class="maxnote">${T('need_more')} <a href="${wa(TT('wa_max', { n: C.maxQty, name: enName(p) }))}"${EXT}>${T('msg_us_wa')}</a></p>` : ''}
       <button class="rm" data-rm="${esc(p.id)}">${T('remove')}</button></div>
-    <span class="lt">${egp(q * p.price)}</span></div>`).join('');
+    <span class="lt">${egp(q * priceNow(p))}</span></div>`).join('');
   foot.innerHTML = `<div class="total"><span>${T('total')}</span><b>${egp(total())}</b></div>
     <p class="pick">${T('pickup')} · ${T('no_delivery')}</p>
     <button class="btn full" id="toCheckout">${T('checkout')}</button>`;
@@ -233,7 +248,7 @@ function renderCheckout() {
     <label for="cName">${T('your_name')}</label><input id="cName" name="name" autocomplete="name" maxlength="60" required value="${esc(savedName())}">
     <p class="err" id="eName"></p>
     <div class="hp" aria-hidden="true"><label for="cWeb">Website</label><input id="cWeb" name="website" tabindex="-1" autocomplete="off"></div>
-    <div class="summary">${ls.map(({ p, q }) => `<div><span>${esc(pName(p))} × ${q}</span><span>${egp(q * p.price)}</span></div>`).join('')}
+    <div class="summary">${ls.map(({ p, q }) => `<div><span>${esc(pName(p))} × ${q}</span><span>${egp(q * priceNow(p))}</span></div>`).join('')}
       <div style="font-weight:900;border-top:2px solid #d8d6d7;margin-top:6px;padding-top:8px"><span>${T('total')}</span><span>${egp(total())}</span></div></div>
     <button type="button" class="back" id="backCart">${T('back_cart')}</button></form>`;
   foot.innerHTML = `<p class="pick">${T('pickup')}</p><button class="btn full" id="confirm" type="submit" form="coForm">${T('confirm')}</button>`;
@@ -241,10 +256,10 @@ function renderCheckout() {
 
 /* ---------- order ---------- */
 function message(name, orderNo, saved) {
-  const items = lines().map(({ p, q }) => `• ${enName(p)} × ${q} — ${egp(q * p.price)}`).join('\n');
+  const items = lines().map(({ p, q }) => `• ${enName(p)} × ${q} — ${egp(q * priceNow(p))}`).join('\n');
   return [TT('wa_order'), '',
     orderNo ? `${TT('order')}: ${orderNo}` : (saved === false ? TT('wa_not_saved') : null),
-    `${TT('wa_name')}: ${name}`, '', items, '', `${TT('total')}: ${egp(total())}`, TT('pickup')
+    `${TT('wa_name')}: ${name}`, '', items, '', saleOn() ? TT('wa_sale', { n: S.percent }) : null, `${TT('total')}: ${egp(total())}`, TT('pickup')
   ].filter(l => l !== null).join('\n');
 }
 async function saveOrder(payload) {
