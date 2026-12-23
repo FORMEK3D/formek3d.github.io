@@ -16,6 +16,7 @@
      category: "Desk & Home",                    // one of: Figures, Desk & Home, Gifts, Keychains
      badge: "CHRISTMAS DROP",                    // optional small label on the card
      images: ["assets/products/xmas-tree-1.webp", "assets/products/xmas-tree-2.webp"],
+     cutout: "assets/products/xmas-tree-cutout.webp", // optional: product alone, no background (home slider)
      description_en: "Short description in English.",
      description_ar: "وصف قصير بالعربي.",
      soldOut: false                              // optional: true shows "Sold out"
@@ -29,6 +30,7 @@ window.FORMEK_PRODUCTS = [
     name_en: "Snow Woman", name_ar: "Snow Woman",
     price: 100, size: "6 cm", category: "Keychains", badge: "CHRISTMAS DROP",
     images: ["assets/products/snow-woman-1.webp"],
+    cutout: "assets/products/snow-woman-cutout.webp",
     description_en: "A 3D-printed snow woman keychain with a pink Santa hat and a red scarf. 6 cm tall, with a metal ring and chain.",
     description_ar: "ميدالية Snow Woman مطبوعة 3D، بطاقية كريسمس بمبي وسكارف أحمر. طولها 6 سم، ومعاها حلقة وسلسلة معدن."
   },
@@ -37,6 +39,7 @@ window.FORMEK_PRODUCTS = [
     name_en: "Baskota", name_ar: "Baskota",
     price: 100, size: "6 cm", category: "Keychains", badge: "CHRISTMAS DROP",
     images: ["assets/products/baskota-1.webp"],
+    cutout: "assets/products/baskota-cutout.webp",
     description_en: "A 3D-printed gingerbread keychain with a Santa hat and a red bow tie. 6 cm tall, with a metal ring and chain.",
     description_ar: "ميدالية Baskota مطبوعة 3D على شكل بسكوتة الكريسمس، بطاقية وبابيون أحمر. طولها 6 سم، ومعاها حلقة وسلسلة معدن."
   }

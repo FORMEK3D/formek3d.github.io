@@ -294,3 +294,19 @@ html[dir=rtl] .foot .tag,html[dir=rtl] .hero h1{text-align:right}
 .card .ph{order:-1}
 .card .badge{position:static;align-self:flex-start;margin-bottom:10px;padding:6px 10px;font-size:11px}
 .gmain .badge{display:none}
+
+/* home slider: product slides fill the same height as the ads, product shown alone inside the frame */
+.promo .track{align-items:stretch;overflow-anchor:none}
+.promo .slide.prod{min-height:0;padding-block:clamp(20px,2.4vw,30px)}
+.prod .art.cut{max-width:255px}
+.prod .cut .ph{aspect-ratio:3/4}
+.prod .cut .ring{inset:auto;left:0;right:0;top:50%;aspect-ratio:1;transform:translateY(-50%);background:radial-gradient(circle,rgba(255,138,22,.5),rgba(255,138,22,0) 68%)}
+.prod .cut .ph img{inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(5deg);filter:drop-shadow(0 12px 14px rgba(0,0,0,.4))}
+@media(max-width:760px){
+.promo .slide.prod{grid-template-columns:minmax(0,1fr) 40%;padding:22px 18px;gap:12px}
+.promo .slide.prod h3{font-size:clamp(28px,8.6vw,60px);overflow-wrap:anywhere}
+.promo .slide.prod p{font-size:clamp(14px,3.8vw,19px)}
+.promo .slide.prod .btn{padding-inline:20px}
+.prod .art.cut{max-width:none;margin:0}
+.prod .cut .ph{aspect-ratio:9/20}
+}

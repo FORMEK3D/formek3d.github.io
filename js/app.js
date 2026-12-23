@@ -72,15 +72,15 @@ if (track) {
     <div><p class="kicker">${esc(p.badge || TT('new_drop'))}</p><h3><span>${esc(pName(p))}</span></h3>
       <p>${esc(pDesc(p) || [p.size, p.category && catName(p.category)].filter(Boolean).join(' · '))}</p>
       <span class="price">${egp(p.price)}</span><button class="btn" data-add="${esc(p.id)}">${T('add_cart')}</button></div>
-    <a class="art" href="${pLink(p)}"><div class="ph"><i class="ring"></i>
+    <a class="art${p.cutout ? ' cut' : ''}" href="${pLink(p)}"><div class="ph"><i class="ring"></i>
       <i class="br" style="top:0;left:0;border-right:0;border-bottom:0"></i><i class="br" style="top:0;right:0;border-left:0;border-bottom:0"></i>
       <i class="br" style="bottom:0;left:0;border-right:0;border-top:0"></i><i class="br" style="bottom:0;right:0;border-left:0;border-top:0"></i>
-      ${p.images[0] ? `<img src="${esc(p.images[0])}" alt="${esc(pName(p))}">` : ''}</div></a></article>`).join(''));
+      ${p.cutout || p.images[0] ? `<img src="${esc(p.cutout || p.images[0])}" alt="${esc(pName(p))}">` : ''}</div></a></article>`).join(''));
   const slides = [...track.children], dots = $('#pDots');
   slides.forEach((s, i) => s.setAttribute('aria-label', TT('slide_of', { n: i + 1, t: slides.length })));
   dots.innerHTML = slides.map((_, i) => `<button aria-label="${TT('slide_n', { n: i + 1 })}"></button>`).join('');
   let cur = 0, timer = null, paused = false;
-  const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - track.offsetLeft, behavior: 'smooth' }); };
+  const go = i => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' }); };
   const mark = () => [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === cur));
   track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur) { cur = i; } mark(); }, { passive: true });
   dots.addEventListener('click', e => { const b = e.target.closest('button'); const i = [...dots.children].indexOf(b); if (i > -1) { go(i); restart(); } });
@@ -91,6 +91,10 @@ if (track) {
   function restart() { clearInterval(timer); if (!still && slides.length > 1) timer = setInterval(() => { if (!paused && !document.hidden) go(cur + 1); }, 4500); }
   ['mouseenter', 'focusin', 'touchstart'].forEach(ev => $('#promo').addEventListener(ev, () => paused = true, { passive: true }));
   ['mouseleave', 'focusout', 'touchend'].forEach(ev => $('#promo').addEventListener(ev, () => paused = false, { passive: true }));
+  /* always open on the first slide, and stay lined up when the width changes */
+  const align = i => { cur = i; track.style.scrollBehavior = 'auto'; track.scrollLeft = slides[i].offsetLeft - slides[0].offsetLeft; track.style.scrollBehavior = ''; mark(); };
+  align(0); requestAnimationFrame(() => align(0)); addEventListener('load', () => align(0), { once: true });
+  let tw = track.clientWidth; addEventListener('resize', () => { if (track.clientWidth !== tw) { tw = track.clientWidth; align(cur); } });
   mark(); restart();
 }
 
