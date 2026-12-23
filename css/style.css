@@ -319,3 +319,6 @@ html[dir=rtl] .foot .tag,html[dir=rtl] .hero h1{text-align:right}
 .off{display:inline-block;margin-top:6px;background:var(--navy);color:#fff;border-radius:8px;padding:4px 7px;font:800 12px/1 var(--font);vertical-align:middle}
 @media(max-width:640px){.salebar b,.salebar span{display:block;margin:0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* wide phones: icon + number only, so the word never runs into the number */
+@media(max-width:560px){.cartbtn .t{display:none}}
+.cartbtn{flex:none}
