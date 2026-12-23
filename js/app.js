@@ -67,7 +67,7 @@ function card(p) {
 /* home: promo slider (3 newest products first, then the ads) */
 const track = $('#pTrack');
 if (track) {
-  const newest = newestFirst().filter(canBuy).slice(0, 3);
+  const newest = C.productsInSlider ? newestFirst().filter(canBuy).slice(0, 3) : [];
   track.insertAdjacentHTML('afterbegin', newest.map(p => `<article class="slide s-navy prod" dir="${I.rtl ? 'rtl' : 'ltr'}" aria-roledescription="slide">
     <div><p class="kicker">${esc(p.badge || TT('new_drop'))}</p><h3><span>${esc(pName(p))}</span></h3>
       <p>${esc(pDesc(p) || [p.size, p.category && catName(p.category)].filter(Boolean).join(' · '))}</p>

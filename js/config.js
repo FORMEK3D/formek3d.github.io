@@ -7,6 +7,8 @@ window.FORMEK = {
   /* TikTok: put the full link here when the account is ready, e.g. "https://www.tiktok.com/@formek.3d".
      While it is empty the footer shows "TikTok · coming soon". */
   tiktok: "",
+  /* Home slider: false = ads only, true = the 3 newest products first, then the ads. */
+  productsInSlider: false,
   maxQty: 15,
   categories: ["Figures", "Desk & Home", "Gifts", "Keychains"],
   orderEndpoint: "",          /* Apps Script URL — added in the online phase */
