@@ -48,6 +48,6 @@ window.FORMEK_PRODUCTS = [
 
 /* REVIEW MODE: while this is false, products show only to the owner (link with ?preview=1).
    Set it to true to show them to everyone. */
-window.FORMEK_PRODUCTS_LIVE = false;
+window.FORMEK_PRODUCTS_LIVE = true;
 try { if (!window.FORMEK_PRODUCTS_LIVE && sessionStorage.getItem('formek-preview') !== '1') window.FORMEK_PRODUCTS = []; }
 catch { if (!window.FORMEK_PRODUCTS_LIVE) window.FORMEK_PRODUCTS = []; }
