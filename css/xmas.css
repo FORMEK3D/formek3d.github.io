@@ -10,7 +10,7 @@ html.xo-on body>*:not(#xo):not(#cd){visibility:hidden!important}
 #xo.up{transform:translateY(-102%);border-bottom:10px solid #FF8A16}
 #xo button{position:absolute;z-index:2;min-height:44px;padding:0 16px;border:2px solid rgba(255,255,255,.35);border-radius:14px;background:rgba(8,24,34,.78);color:#fff;font:800 14px/1 Montserrat,Cairo,sans-serif;cursor:pointer}
 #xo:lang(ar) button{font-family:Cairo,sans-serif}
-#xo .xskip{bottom:max(18px,env(safe-area-inset-bottom));inset-inline-end:16px}
+#xo:focus{outline:none}
 #xo .xsound{bottom:max(18px,env(safe-area-inset-bottom));inset-inline-start:16px}
 .xwires path{stroke-dasharray:1;stroke-dashoffset:0}
 .xbulbs circle{fill:#FFE27A;stroke:#7a4a06;stroke-width:1.6;animation:xtw 1.8s infinite alternate}

@@ -78,7 +78,7 @@ function play() {
   xo.id = 'xo'; xo.lang = ar ? 'ar' : 'en'; xo.setAttribute('role', 'dialog'); xo.setAttribute('aria-label', ar ? 'فيلم افتتاح FORMEK' : 'FORMEK opening film');
   xo.style.setProperty('--poster', `url("${base}assets/video/opening-poster.jpg")`);
   xo.innerHTML = `<video muted autoplay playsinline webkit-playsinline preload="auto" disablepictureinpicture tabindex="-1" src="${FILM}"></video>
-    <button class="xsound" type="button" aria-pressed="false"></button><button class="xskip" type="button">${ar ? 'تخطّي' : 'Skip'}</button>`;
+    <button class="xsound" type="button" aria-pressed="false"></button>`;
   document.body.append(xo);
   const v = xo.querySelector('video'), snd = xo.querySelector('.xsound'); v.muted = true;
   const label = () => { snd.textContent = v.muted ? (ar ? '🔊 شغّل الصوت' : '🔊 Sound on') : (ar ? '🔇 اقفل الصوت' : '🔇 Sound off'); snd.setAttribute('aria-pressed', !v.muted); };
@@ -89,7 +89,7 @@ function play() {
     root.classList.remove('xo-on'); xo.classList.add('up'); setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); xo.remove(); }, 750);
   };
   const esc = e => { if (e.key === 'Escape') end(); };
-  document.addEventListener('keydown', esc); xo.querySelector('.xskip').onclick = end; xo.querySelector('.xskip').focus({ preventScroll: true });
+  document.addEventListener('keydown', esc); xo.tabIndex = -1; xo.focus({ preventScroll: true });
   v.addEventListener('playing', () => { started = true; xo.classList.add('ready'); try { localStorage.setItem(SEEN, '1'); } catch {} });
   v.addEventListener('ended', end); v.addEventListener('error', end);
   const go = v.play(); if (go && go.catch) go.catch(() => setTimeout(() => { if (!started) end(); }, 1200));
