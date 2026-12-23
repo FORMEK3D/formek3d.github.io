@@ -160,7 +160,8 @@ if (pv) {
 
 /* print page: FAQ (answers come from js/config.js) */
 const faqList = $('#faqList');
-if (faqList) {
+if (faqList && (C.faq || []).length) {
+  faqList.closest('section').hidden = false;
   faqList.innerHTML = (C.faq || []).map(f => {
     const q = (lang === 'ar' && f.q_ar) || f.q_en, a = (lang === 'ar' && f.a_ar) || f.a_en;
     return `<details class="faq"><summary>${esc(q)}</summary><p${/^\s*\[/.test(a || '') ? ' class="todo"' : ''}>${esc(a || '')}</p></details>`;
