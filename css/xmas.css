@@ -1,0 +1,54 @@
+/* FORMEK Christmas look (pairs with js/xmas.js, which removes it by itself after the season) */
+html.xo-on,html.xo-on body{overflow:hidden!important}
+html.xo-on{background:#0F2431}
+html.xo-on body>*:not(#xo):not(#cd){visibility:hidden!important}
+#xo{position:fixed;inset:0;z-index:9998;background-color:#0F2431;background-image:linear-gradient(#17323f 1px,transparent 1px),linear-gradient(90deg,#17323f 1px,transparent 1px);background-size:44px 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;overflow:hidden;color:#fff;transition:transform .7s cubic-bezier(.7,0,.3,1)}
+#xo.up{transform:translateY(-102%);border-bottom:10px solid #FF8A16}
+#xo .xskip{position:absolute;top:16px;inset-inline-end:16px;min-height:44px;padding:0 18px;border:2px solid #31505f;border-radius:14px;background:#0F2431;color:#fff;font:800 15px/1 Montserrat,Cairo,sans-serif;cursor:pointer;z-index:9}
+#xo:lang(ar) .xskip{font-family:Cairo,sans-serif}
+#xo .xtitle{margin:0;font:900 clamp(46px,13vw,104px)/1.15 Montserrat,Cairo,sans-serif;color:#FF8A16;text-transform:uppercase;text-shadow:0 6px 0 #06121a;opacity:0;transform:scale(.4) rotate(-6deg)}
+#xo:lang(ar) .xtitle{font-family:Cairo,sans-serif}
+#xo .xtitle.on{opacity:1;transform:none;transition:transform .5s cubic-bezier(.2,1.8,.4,1),opacity .15s}
+#xo .xstage{position:relative;width:min(94vw,64vh,640px);aspect-ratio:1/1;visibility:hidden}
+#xo.ready .xstage{visibility:visible}
+#xo .xt{position:absolute;left:15%;bottom:6%;width:70%}
+#xo .xtree{display:block;width:100%;height:auto;overflow:visible}
+#xo .xfloor{position:absolute;left:-60vw;right:-60vw;top:87%;height:90vh;background:#0a1a24;border-top:5px solid #06121a}
+#xo .xglow{position:absolute;left:50%;top:46%;width:150%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(circle,rgba(255,138,22,.55),rgba(255,138,22,0) 62%);opacity:0;transition:opacity .5s}
+#xo.lit .xglow{opacity:1}
+#xo .xnoz{position:absolute;left:4%;right:4%;height:6px;border-radius:6px;background:#FF8A16;box-shadow:0 0 18px 4px rgba(255,138,22,.8);opacity:0}
+#xo .xnoz::after{content:"";position:absolute;left:46%;bottom:2px;width:30px;height:30px;background:#ECEAEB;border:5px solid #06121a;border-radius:7px 7px 50% 50%}
+#xo .xc{position:absolute;bottom:3%}
+#xo .xc img{display:block;width:100%;height:auto}
+#xo .xc .b{position:absolute;left:0;bottom:0;opacity:0}
+#xo .xc.swap img{opacity:0}#xo .xc.swap .b{opacity:1}
+#xo .blob{left:-3%;width:31%}#xo .blob .b{width:116%;left:-8%}
+#xo .otto{right:-2%;width:33%}
+#xo .mau{left:42%;width:23%;bottom:-6%;opacity:0}
+#xo .xlogo{position:relative;z-index:4;margin-top:1vh;width:min(200px,42vw);height:auto}
+#xo .xconf{position:absolute;left:50%;top:40%;width:11px;height:17px;border-radius:3px;pointer-events:none}
+.xwires path{stroke-dasharray:1;stroke-dashoffset:0}
+#xo .xb,#xo .xstar,#xo .xbulbs circle{transform-box:fill-box;transform-origin:center}
+.xbulbs circle{fill:#FFE27A;stroke:#7a4a06;stroke-width:1.6;animation:xtw 1.8s infinite alternate}
+.xbulbs circle.o{fill:#8FF3F6;stroke:#0d5054;animation-delay:-.9s}
+@keyframes xtw{0%,35%{opacity:1}100%{opacity:.35}}
+
+/* decorations */
+.xmas #main{position:relative}
+.xlights{position:absolute;top:-3px;left:0;right:0;height:46px;z-index:6;pointer-events:none;overflow:hidden}
+.xlights i{position:absolute;inset:0;background:url(../assets/elements/xmas-lights-a.svg) 50% 0/232px 46px repeat-x}
+.xlights i+i{background-image:url(../assets/elements/xmas-lights-b.svg);animation:xli 1.5s infinite alternate ease-in-out}
+@keyframes xli{0%,20%{opacity:1}80%,100%{opacity:0}}
+.xmas .salebar{padding-top:44px}
+.xsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.xsnow i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.75;animation:xsn var(--d) var(--w) linear infinite}
+@keyframes xsn{to{transform:translate(var(--x),clamp(480px,110vh,1100px));opacity:.15}}
+.xmas #main>section>.wrap{position:relative;z-index:1}
+.fab .xhat{position:absolute;width:44px;right:30px;bottom:44px;z-index:2;transform:rotate(-16deg);pointer-events:none;overflow:visible}
+.fcrew{position:relative}
+.xmini{position:absolute;pointer-events:none}
+.xmini .xtree{display:block;width:100%;height:auto;overflow:visible}
+.fcrew .xmini{width:52%;right:-34%;bottom:4%}
+.stage .xmini.hero{width:40%;right:-3%;bottom:1%;z-index:1}
+@media(prefers-reduced-motion:reduce){.xsnow{display:none}.xlights i+i,.xbulbs circle{animation:none}}
+@media(max-width:900px){.fcrew .xmini{width:96px;right:auto;left:min(62%,250px);bottom:2%}.xmas .fcrew{overflow:visible}}

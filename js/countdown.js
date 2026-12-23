@@ -11,6 +11,7 @@ const PREVIEW = 'formek-preview';
 let preview = /[?&]preview=1\b/.test(location.search);
 try { if (preview) sessionStorage.setItem(PREVIEW, '1'); else preview = sessionStorage.getItem(PREVIEW) === '1'; } catch {}
 if (!ENABLED || preview || Date.now() >= OPENS_AT) return;
+window.FORMEK_COUNTDOWN = true;               /* js/xmas.js waits for 'formek:open' */
 
 const TX = {
   ar: { kicker: 'ستوديو طباعة 3D · القاهرة', today: 'الافتتاح النهارده', tomorrow: 'الافتتاح بكرة', other: 'الافتتاح قريب',
@@ -78,6 +79,7 @@ function tick() {
   const left = Math.ceil((OPENS_AT - Date.now()) / 1000);
   if (left <= 0) {
     clearInterval(timer); document.documentElement.classList.remove('cd-on');
+    window.FORMEK_COUNTDOWN = false; dispatchEvent(new Event('formek:open'));
     el.classList.add('bye'); setTimeout(() => el.remove(), 650); return;
   }
   const p = n => String(n).padStart(2, '0');
