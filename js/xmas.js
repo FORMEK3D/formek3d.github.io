@@ -77,12 +77,9 @@ function play() {
   const ar = isAr(), xo = document.createElement('div');
   xo.id = 'xo'; xo.lang = ar ? 'ar' : 'en'; xo.setAttribute('role', 'dialog'); xo.setAttribute('aria-label', ar ? 'فيلم افتتاح FORMEK' : 'FORMEK opening film');
   xo.style.setProperty('--poster', `url("${base}assets/video/opening-poster.jpg")`);
-  xo.innerHTML = `<video muted autoplay playsinline webkit-playsinline preload="auto" disablepictureinpicture tabindex="-1" src="${FILM}"></video>
-    <button class="xsound" type="button" aria-pressed="false"></button>`;
+  xo.innerHTML = `<video muted autoplay playsinline webkit-playsinline preload="auto" disablepictureinpicture tabindex="-1" src="${FILM}"></video>`;
   document.body.append(xo);
-  const v = xo.querySelector('video'), snd = xo.querySelector('.xsound'); v.muted = true;
-  const label = () => { snd.textContent = v.muted ? (ar ? '🔊 شغّل الصوت' : '🔊 Sound on') : (ar ? '🔇 اقفل الصوت' : '🔇 Sound off'); snd.setAttribute('aria-pressed', !v.muted); };
-  label(); snd.onclick = () => { v.muted = !v.muted; label(); };
+  const v = xo.querySelector('video'); v.muted = true;
   let over = false, started = false;
   const end = () => {
     if (over) return; over = true; document.removeEventListener('keydown', esc); clearInterval(watch);
