@@ -15,10 +15,10 @@ if (!ENABLED || preview || Date.now() >= OPENS_AT) return;
 const TX = {
   ar: { kicker: 'ستوديو طباعة 3D · القاهرة', today: 'الافتتاح النهارده', tomorrow: 'الافتتاح بكرة', other: 'الافتتاح قريب',
         when: 'الخميس 24 ديسمبر، الساعة 7 مساءً', h: 'ساعة', m: 'دقيقة', s: 'ثانية', bubble: 'متبصليش.. مش هفتح لحد.',
-        ig: 'تابعنا على إنستجرام', wa: 'كلمنا على واتساب', sw: 'EN', swl: 'Switch to English', alt: 'Blobby وOtto وMau فريق FORMEK' },
+        ig: 'تابعنا على إنستجرام', wa: 'كلمنا على واتساب', msg: 'أهلاً FORMEK\u200F! 🧡 عندي سؤال قبل الافتتاح.', sw: 'EN', swl: 'Switch to English', alt: 'Blobby وOtto وMau فريق FORMEK' },
   en: { kicker: '3D printing studio · Cairo', today: 'We open today', tomorrow: 'We open tomorrow', other: 'Opening soon',
         when: 'Thursday 24 December, 7 PM', h: 'Hours', m: 'Minutes', s: 'Seconds', bubble: "Don't look at me. I'm not opening.",
-        ig: 'Follow on Instagram', wa: 'Message us', sw: 'عربي', swl: 'التبديل للعربي', alt: 'Blobby, Otto and Mau, the FORMEK crew' }
+        ig: 'Follow on Instagram', wa: 'Message us', msg: 'Hi FORMEK! 🧡 I have a question before the opening.', sw: 'عربي', swl: 'التبديل للعربي', alt: 'Blobby, Otto and Mau, the FORMEK crew' }
 };
 let lang = 'ar';
 try { if (localStorage.getItem('formek-lang-v1') === 'en') lang = 'en'; } catch {}
@@ -70,7 +70,7 @@ function draw() {
       <div class="t" dir="ltr" role="timer"><div class="b"><b id="cdh"></b><i>${x.h}</i></div><div class="b"><b id="cdm"></b><i>${x.m}</i></div><div class="b"><b id="cds"></b><i>${x.s}</i></div></div>
       <p class="w">${x.when}</p>
       <div class="cd-crew"><span class="say">${x.bubble}</span><img src="${base}assets/stickers/crew-team.webp" alt="${x.alt}"></div>
-      <div class="go"><a href="https://instagram.com/formek.3d" target="_blank" rel="noopener">${x.ig}</a><a href="https://wa.me/201001106774" target="_blank" rel="noopener">${x.wa}</a></div>
+      <div class="go"><a href="https://instagram.com/formek.3d" target="_blank" rel="noopener">${x.ig}</a><a data-direct href="https://wa.me/201001106774?text=${encodeURIComponent(x.msg)}">${x.wa}</a></div>
     </div></div>`;
   el.querySelector('.sw').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; draw(); tick(); el.querySelector('.sw').focus(); };
 }
