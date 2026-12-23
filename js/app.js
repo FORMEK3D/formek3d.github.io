@@ -227,8 +227,6 @@ function renderCheckout() {
     <h3>${T('almost')}</h3><p class="pick" style="margin-top:6px">${T('almost_p')}</p>
     <label for="cName">${T('your_name')}</label><input id="cName" name="name" autocomplete="name" maxlength="60" required value="${esc(savedName())}">
     <p class="err" id="eName"></p>
-    <label for="cPhone">${T('wa_number')}</label><input id="cPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" required>
-    <p class="err" id="ePhone"></p>
     <div class="hp" aria-hidden="true"><label for="cWeb">Website</label><input id="cWeb" name="website" tabindex="-1" autocomplete="off"></div>
     <div class="summary">${ls.map(({ p, q }) => `<div><span>${esc(pName(p))} × ${q}</span><span>${egp(q * p.price)}</span></div>`).join('')}
       <div style="font-weight:900;border-top:2px solid #d8d6d7;margin-top:6px;padding-top:8px"><span>${T('total')}</span><span>${egp(total())}</span></div></div>
@@ -237,16 +235,11 @@ function renderCheckout() {
 }
 
 /* ---------- order ---------- */
-function normPhone(v) {
-  let d = String(v).replace(/[\s\-().]/g, '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
-  if (d.startsWith('+20')) d = '0' + d.slice(3); else if (d.startsWith('0020')) d = '0' + d.slice(4);
-  return /^01[0125]\d{8}$/.test(d) ? d : null;
-}
-function message(name, phone, orderNo, saved) {
+function message(name, orderNo, saved) {
   const items = lines().map(({ p, q }) => `• ${enName(p)} × ${q} — ${egp(q * p.price)}`).join('\n');
   return [TT('wa_order'), '',
     orderNo ? `${TT('order')}: ${orderNo}` : (saved === false ? TT('wa_not_saved') : null),
-    `${TT('wa_name')}: ${name}`, `${TT('wa_phone')}: ${phone}`, '', items, '', `${TT('total')}: ${egp(total())}`, TT('pickup')
+    `${TT('wa_name')}: ${name}`, '', items, '', `${TT('total')}: ${egp(total())}`, TT('pickup')
   ].filter(l => l !== null).join('\n');
 }
 async function saveOrder(payload) {
@@ -259,14 +252,13 @@ async function saveOrder(payload) {
 }
 async function submit(e) {
   e.preventDefault();
-  const f = e.target, name = f.name.value.trim(), phone = normPhone(f.phone.value), hp = f.website.value;
+  const f = e.target, name = f.name.value.trim(), hp = f.website.value;
   $('#eName').textContent = name.length < 2 ? TT('err_name') : '';
-  $('#ePhone').textContent = phone ? '' : TT('err_phone');
-  if (name.length < 2 || !phone || hp) return;
+  if (name.length < 2 || hp) return;
   try { localStorage.setItem(NAMEKEY, name); } catch {}
   const btn = $('#confirm'); btn.disabled = true; btn.textContent = TT('saving');
-  const res = await saveOrder({ name, phone, website: hp, items: lines().map(({ p, q }) => ({ id: p.id, qty: q })) });
-  const url = wa(message(name, phone, res.orderNo, res.skipped ? undefined : !res.failed));
+  const res = await saveOrder({ name, website: hp, items: lines().map(({ p, q }) => ({ id: p.id, qty: q })) });
+  const url = wa(message(name, res.orderNo, res.skipped ? undefined : !res.failed));
   if (framed) return showDone(url, res.orderNo);     /* preview inside Claude: the link must be tapped */
   cart = {}; save();
   window.location.href = url;                       /* live site: same tab, works on iPhone Safari */
