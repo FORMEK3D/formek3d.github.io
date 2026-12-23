@@ -1,5 +1,5 @@
-/* FORMEK Christmas: opening animation + site decorations. Everything lives in this file and css/xmas.css.
-   - SHOW_UNTIL: last moment a new visitor sees the opening animation (once per browser).
+/* FORMEK Christmas: opening film + site decorations. Everything lives in this file and css/xmas.css.
+   - SHOW_UNTIL: last moment a new visitor sees the opening film (once per browser).
    - DECOR_UNTIL: when the lights, snow, hat and tree come off by themselves.
    - Turn it all off now: set ENABLED to false.
    - Owner preview: any page with ?preview=1 plays the animation on every refresh. */
@@ -69,75 +69,37 @@ function decorate() {
   put('.stage', `<div class="xmini hero">${tree()}</div>`, 'afterbegin');
 }
 
-/* ---------- opening animation ---------- */
+/* ---------- opening film (assets/video/opening.mp4) ---------- */
 let playing = false;
+const FILM = `${base}assets/video/opening.mp4`;
 function play() {
   if (playing) return; playing = true;
-  try { localStorage.setItem(SEEN, '1'); } catch {}
   const ar = isAr(), xo = document.createElement('div');
-  xo.id = 'xo'; xo.lang = ar ? 'ar' : 'en'; xo.setAttribute('role', 'dialog'); xo.setAttribute('aria-label', ar ? 'افتتاح FORMEK' : 'FORMEK opening');
-  xo.innerHTML = `<button class="xskip" type="button">${ar ? 'تخطّي' : 'Skip'}</button>
-    <h2 class="xtitle" dir="${ar ? 'rtl' : 'ltr'}">${ar ? 'فتحنا!' : "We're open!"}</h2>
-    <div class="xstage"><div class="xglow"></div><div class="xfloor"></div>
-      <div class="xt">${tree()}<b class="xnoz"></b></div>
-      <div class="xc blob"><img src="${stk('blobby_pointing_you')}" alt=""><img class="b" src="${stk('blobby_celebrate')}" alt=""></div>
-      <div class="xc otto"><img src="${stk('otto-point-up')}" alt=""><img class="b" src="${stk('otto-clapping')}" alt=""></div>
-      <div class="xc mau"><img src="${stk('cat_puffed_fur')}" alt=""><img class="b" src="${stk('cat_slow_blink')}" alt=""></div>
-    </div><img class="xlogo" src="${base}assets/logo/FORMEK_logo_horizontal_dark-bg.webp" alt="FORMEK">`;
+  xo.id = 'xo'; xo.lang = ar ? 'ar' : 'en'; xo.setAttribute('role', 'dialog'); xo.setAttribute('aria-label', ar ? 'فيلم افتتاح FORMEK' : 'FORMEK opening film');
+  xo.style.setProperty('--poster', `url("${base}assets/video/opening-poster.jpg")`);
+  xo.innerHTML = `<video muted autoplay playsinline webkit-playsinline preload="auto" disablepictureinpicture tabindex="-1" src="${FILM}"></video>
+    <button class="xsound" type="button" aria-pressed="false"></button><button class="xskip" type="button">${ar ? 'تخطّي' : 'Skip'}</button>`;
   document.body.append(xo);
-  const $ = s => xo.querySelector(s), $$ = s => [...xo.querySelectorAll(s)], timers = [];
-  const at = (ms, f) => timers.push(setTimeout(f, ms));
-  const an = (el, k, o) => el.animate(k, { fill: 'both', easing: 'cubic-bezier(.3,.8,.3,1)', ...o });
-  let over = false;
+  const v = xo.querySelector('video'), snd = xo.querySelector('.xsound'); v.muted = true;
+  const label = () => { snd.textContent = v.muted ? (ar ? '🔊 شغّل الصوت' : '🔊 Sound on') : (ar ? '🔇 اقفل الصوت' : '🔇 Sound off'); snd.setAttribute('aria-pressed', !v.muted); };
+  label(); snd.onclick = () => { v.muted = !v.muted; label(); };
+  let over = false, started = false;
   const end = () => {
-    if (over) return; over = true; timers.forEach(clearTimeout); document.removeEventListener('keydown', esc);
-    root.classList.remove('xo-on'); xo.classList.add('up'); setTimeout(() => xo.remove(), 750);
+    if (over) return; over = true; document.removeEventListener('keydown', esc); clearInterval(watch);
+    root.classList.remove('xo-on'); xo.classList.add('up'); setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); xo.remove(); }, 750);
   };
   const esc = e => { if (e.key === 'Escape') end(); };
-  document.addEventListener('keydown', esc); $('.xskip').onclick = end; $('.xskip').focus({ preventScroll: true });
-
-  const blob = $('.blob'), otto = $('.otto'), mau = $('.mau'), star = $('.xstar');
-  const hop = (el, d, h = 9) => an(el, [{ translate: '0 0' }, { translate: `0 -${h}%`, offset: .45 }, { translate: '0 0' }], { duration: 300, delay: d, easing: 'ease-in-out' });
-  const go = () => {
-    /* 1. the crew arrives, the tree prints layer by layer */
-    an(blob, [{ transform: 'translateX(-260%)' }, { transform: 'none' }], { duration: 650 });
-    an(otto, [{ transform: 'translateX(260%)' }, { transform: 'none' }], { duration: 650, delay: 150 });
-    an($('.xbody'), [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 1700, delay: 500, easing: 'steps(26)' });
-    an($('.xnoz'), [{ top: '94%', opacity: 1 }, { top: '6%', opacity: 1, offset: .97 }, { top: '6%', opacity: 0 }], { duration: 1760, delay: 500, easing: 'steps(26)' });
-    /* 2. Blobby throws the ornaments */
-    $$('.xb').forEach((b, i) => {
-      const [x, y] = BALLS[i], d = 2250 + i * 170, dx = -90 - x, dy = 300 - y;
-      an(b, [{ transform: `translate(${dx}px,${dy}px) scale(.6)`, opacity: 0 }, { transform: `translate(${dx}px,${dy}px) scale(.8)`, opacity: 1, offset: .05 },
-        { transform: `translate(${dx * .45}px,${dy * .3 - 130}px) scale(1.15)`, opacity: 1, offset: .5 }, { transform: 'none', opacity: 1, offset: .86 }, { transform: 'scale(1.25)', opacity: 1, offset: .92 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: d, easing: 'linear' });
-      if (i % 2 === 0) hop(blob, d - 60);
-    });
-    /* 3. Otto wraps the lights */
-    $$('.xwires path').forEach((p, i) => an(p, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 420, delay: 2700 + i * 260, easing: 'linear' }));
-    $$('.xbulbs circle').forEach((c, i) => an(c, [{ transform: 'scale(0)' }, { transform: 'scale(1.6)', offset: .6 }, { transform: 'scale(1)' }], { duration: 260, delay: 2950 + i * 48 }));
-    [2700, 3000, 3300, 3600].forEach(d => hop(otto, d, 6));
-    /* 4. Mau jumps with the star */
-    const J = 4150, T = 1500;
-    an(mau, [{ transform: 'translate(190%,40%)', opacity: 0 }, { transform: 'translate(120%,0)', opacity: 1, offset: .08 }, { transform: 'translate(62%,-250%) rotate(-10deg)', opacity: 1, offset: .42, easing: 'ease-in' },
-      { transform: 'translate(58%,-256%) rotate(-4deg)', opacity: 1, offset: .56, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translate(0,0)', opacity: 1, offset: .88 }, { transform: 'translate(0,3%) scale(1.06,.92)', opacity: 1, offset: .93 }, { transform: 'none', opacity: 1 }], { duration: T, delay: J, easing: 'cubic-bezier(.2,.7,.3,1)' });
-    an(star, [{ transform: 'translate(300px,420px) scale(.8)', opacity: 0 }, { transform: 'translate(260px,380px) scale(.8)', opacity: 1, offset: .1 }, { transform: 'translate(46px,-22px) scale(1)', opacity: 1, offset: .84 }, { transform: 'none', opacity: 1, offset: .95 }, { transform: 'none', opacity: 1 }], { duration: T * .5, delay: J, easing: 'cubic-bezier(.2,.7,.3,1)' });
-    /* 5. lights on, we are open */
-    at(J + T * .5, () => { xo.classList.add('lit'); an(star, [{ transform: 'scale(1)' }, { transform: 'scale(1.5) rotate(14deg)', offset: .4 }, { transform: 'none' }], { duration: 520 }); });
-    at(J + T * .8, () => mau.classList.add('swap'));
-    at(J + T * .72, () => { blob.classList.add('swap'); otto.classList.add('swap'); $('.xtitle').classList.add('on'); confetti(); [0, 340, 680].forEach(d => { hop(blob, d, 10); hop(otto, d + 120, 7); }); });
-    at(J + T + 1500, end);
-  };
-  const confetti = () => {
-    const c = ['#FF8A16', '#42A8AC', '#FFD23F', '#fff', '#E8402C'];
-    for (let i = 0; i < 44; i++) {
-      const p = document.createElement('i'); p.className = 'xconf'; p.style.background = c[i % 5]; $('.xstage').append(p);
-      const a = (i / 44) * Math.PI * 2, r = 34 + (i * 13) % 40;
-      an(p, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}vmin,${Math.sin(a) * r * .7 - 12}vmin) rotate(${i * 47}deg)`, opacity: 1, offset: .45 }, { transform: `translate(${Math.cos(a) * r * 1.15}vmin,${Math.sin(a) * r * .7 + 34}vmin) rotate(${i * 90}deg)`, opacity: 0 }], { duration: 1900, easing: 'cubic-bezier(.15,.7,.4,1)' });
-    }
-  };
-  /* start when the crew is loaded, but never keep anyone waiting */
-  const imgs = $$('.xc img').map(i => i.decode ? i.decode().catch(() => {}) : 0);
-  Promise.race([Promise.all(imgs), new Promise(r => setTimeout(r, 2500))]).then(() => { if (!over) { xo.classList.add('ready'); go(); } });
-  setTimeout(end, 11000);
+  document.addEventListener('keydown', esc); xo.querySelector('.xskip').onclick = end; xo.querySelector('.xskip').focus({ preventScroll: true });
+  v.addEventListener('playing', () => { started = true; xo.classList.add('ready'); try { localStorage.setItem(SEEN, '1'); } catch {} });
+  v.addEventListener('ended', end); v.addEventListener('error', end);
+  const go = v.play(); if (go && go.catch) go.catch(() => setTimeout(() => { if (!started) end(); }, 1200));
+  /* never keep anyone waiting: leave if it has not started in 5 s, or if it stalls */
+  let last = -1, still = 0; const t0 = Date.now();
+  const watch = setInterval(() => {
+    if (!started) { if (Date.now() - t0 > 5000) end(); return; }
+    if (document.hidden) return;
+    still = v.currentTime === last ? still + 1 : 0; last = v.currentTime; if (still >= 6) end();
+  }, 500);
 }
 
 const want = () => !calm && (forced || (Date.now() < SHOW_UNTIL && !seen())) && location.hash !== '#inner';
@@ -145,5 +107,7 @@ const show = !waiting && want();
 if (show) { root.classList.add('xo-on'); setTimeout(() => { if (!playing) root.classList.remove('xo-on'); }, 4000); }
 const ready = f => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', f) : f();
 ready(() => { decorate(); if (show) play(); });
+/* the countdown page loads the film quietly in its last 5 minutes, so it starts at once */
+if (waiting && !calm) { const pre = setInterval(() => { const l = window.FORMEK_OPENS_AT - Date.now(); if (l < 3e5) { clearInterval(pre); fetch(FILM).catch(() => {}); } }, 2000); }
 addEventListener('formek:open', () => { if (want()) { root.classList.add('xo-on'); play(); } });
 })();

@@ -11,7 +11,7 @@ const PREVIEW = 'formek-preview';
 let preview = /[?&]preview=1\b/.test(location.search);
 try { if (preview) sessionStorage.setItem(PREVIEW, '1'); else preview = sessionStorage.getItem(PREVIEW) === '1'; } catch {}
 if (!ENABLED || preview || Date.now() >= OPENS_AT) return;
-window.FORMEK_COUNTDOWN = true;               /* js/xmas.js waits for 'formek:open' */
+window.FORMEK_COUNTDOWN = true; window.FORMEK_OPENS_AT = OPENS_AT;               /* js/xmas.js waits for 'formek:open' */
 
 const TX = {
   ar: { kicker: 'ستوديو طباعة 3D · القاهرة', today: 'الافتتاح النهارده', tomorrow: 'الافتتاح بكرة', other: 'الافتتاح قريب',

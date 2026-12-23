@@ -2,33 +2,17 @@
 html.xo-on,html.xo-on body{overflow:hidden!important}
 html.xo-on{background:#0F2431}
 html.xo-on body>*:not(#xo):not(#cd){visibility:hidden!important}
-#xo{position:fixed;inset:0;z-index:9998;background-color:#0F2431;background-image:linear-gradient(#17323f 1px,transparent 1px),linear-gradient(90deg,#17323f 1px,transparent 1px);background-size:44px 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;overflow:hidden;color:#fff;transition:transform .7s cubic-bezier(.7,0,.3,1)}
+#xo{position:fixed;inset:0;z-index:9998;background:#050f18;overflow:hidden;display:grid;place-items:center;transition:transform .7s cubic-bezier(.7,0,.3,1)}
+#xo::before{content:"";position:absolute;inset:-8%;background:var(--poster) center/cover;filter:blur(40px) brightness(.55);opacity:.8}
+#xo video{position:relative;display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;background:#050f18}
+#xo.ready video{opacity:1}
+@media(min-aspect-ratio:3/4){#xo video{position:absolute;top:0;bottom:0;left:0;right:0;margin:auto;width:auto;height:100vh;max-width:none;aspect-ratio:9/16;object-fit:contain;box-shadow:0 0 90px 30px rgba(3,10,17,.75)}}
 #xo.up{transform:translateY(-102%);border-bottom:10px solid #FF8A16}
-#xo .xskip{position:absolute;top:16px;inset-inline-end:16px;min-height:44px;padding:0 18px;border:2px solid #31505f;border-radius:14px;background:#0F2431;color:#fff;font:800 15px/1 Montserrat,Cairo,sans-serif;cursor:pointer;z-index:9}
-#xo:lang(ar) .xskip{font-family:Cairo,sans-serif}
-#xo .xtitle{margin:0;font:900 clamp(46px,13vw,104px)/1.15 Montserrat,Cairo,sans-serif;color:#FF8A16;text-transform:uppercase;text-shadow:0 6px 0 #06121a;opacity:0;transform:scale(.4) rotate(-6deg)}
-#xo:lang(ar) .xtitle{font-family:Cairo,sans-serif}
-#xo .xtitle.on{opacity:1;transform:none;transition:transform .5s cubic-bezier(.2,1.8,.4,1),opacity .15s}
-#xo .xstage{position:relative;width:min(94vw,64vh,640px);aspect-ratio:1/1;visibility:hidden}
-#xo.ready .xstage{visibility:visible}
-#xo .xt{position:absolute;left:15%;bottom:6%;width:70%}
-#xo .xtree{display:block;width:100%;height:auto;overflow:visible}
-#xo .xfloor{position:absolute;left:-60vw;right:-60vw;top:87%;height:90vh;background:#0a1a24;border-top:5px solid #06121a}
-#xo .xglow{position:absolute;left:50%;top:46%;width:150%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(circle,rgba(255,138,22,.55),rgba(255,138,22,0) 62%);opacity:0;transition:opacity .5s}
-#xo.lit .xglow{opacity:1}
-#xo .xnoz{position:absolute;left:4%;right:4%;height:6px;border-radius:6px;background:#FF8A16;box-shadow:0 0 18px 4px rgba(255,138,22,.8);opacity:0}
-#xo .xnoz::after{content:"";position:absolute;left:46%;bottom:2px;width:30px;height:30px;background:#ECEAEB;border:5px solid #06121a;border-radius:7px 7px 50% 50%}
-#xo .xc{position:absolute;bottom:3%}
-#xo .xc img{display:block;width:100%;height:auto}
-#xo .xc .b{position:absolute;left:0;bottom:0;opacity:0}
-#xo .xc.swap img{opacity:0}#xo .xc.swap .b{opacity:1}
-#xo .blob{left:-3%;width:31%}#xo .blob .b{width:116%;left:-8%}
-#xo .otto{right:-2%;width:33%}
-#xo .mau{left:42%;width:23%;bottom:-6%;opacity:0}
-#xo .xlogo{position:relative;z-index:4;margin-top:1vh;width:min(200px,42vw);height:auto}
-#xo .xconf{position:absolute;left:50%;top:40%;width:11px;height:17px;border-radius:3px;pointer-events:none}
+#xo button{position:absolute;z-index:2;min-height:44px;padding:0 16px;border:2px solid rgba(255,255,255,.35);border-radius:14px;background:rgba(8,24,34,.78);color:#fff;font:800 14px/1 Montserrat,Cairo,sans-serif;cursor:pointer}
+#xo:lang(ar) button{font-family:Cairo,sans-serif}
+#xo .xskip{bottom:max(18px,env(safe-area-inset-bottom));inset-inline-end:16px}
+#xo .xsound{bottom:max(18px,env(safe-area-inset-bottom));inset-inline-start:16px}
 .xwires path{stroke-dasharray:1;stroke-dashoffset:0}
-#xo .xb,#xo .xstar,#xo .xbulbs circle{transform-box:fill-box;transform-origin:center}
 .xbulbs circle{fill:#FFE27A;stroke:#7a4a06;stroke-width:1.6;animation:xtw 1.8s infinite alternate}
 .xbulbs circle.o{fill:#8FF3F6;stroke:#0d5054;animation-delay:-.9s}
 @keyframes xtw{0%,35%{opacity:1}100%{opacity:.35}}
