@@ -4,8 +4,8 @@
    Character names (Blobby, Mau, Otto), their catchphrases and "Form your idea." stay in English. */
 {
 const KEY = 'formek-lang-v1';
-let lang = 'en';
-try { lang = localStorage.getItem(KEY) === 'ar' ? 'ar' : 'en'; } catch {}
+let lang = 'ar';                              /* first visit opens in Arabic; the visitor's own choice is remembered */
+try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'ar'; } catch {}
 const root = document.documentElement;
 root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
 const en = s => `<span lang="en" dir="ltr">${s}</span>`;
