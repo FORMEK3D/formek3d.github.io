@@ -77,9 +77,9 @@ function play() {
   const ar = isAr(), xo = document.createElement('div');
   xo.id = 'xo'; xo.lang = ar ? 'ar' : 'en'; xo.setAttribute('role', 'dialog'); xo.setAttribute('aria-label', ar ? 'فيلم افتتاح FORMEK' : 'FORMEK opening film');
   xo.style.setProperty('--poster', `url("${base}assets/video/opening-poster.jpg")`);
-  xo.innerHTML = `<video muted autoplay playsinline webkit-playsinline preload="auto" disablepictureinpicture tabindex="-1" src="${FILM}"></video>`;
+  xo.innerHTML = `<video playsinline webkit-playsinline preload="auto" disablepictureinpicture tabindex="-1" src="${FILM}"></video>`;
   document.body.append(xo);
-  const v = xo.querySelector('video'); v.muted = true;
+  const v = xo.querySelector('video');
   let over = false, started = false;
   const end = () => {
     if (over) return; over = true; document.removeEventListener('keydown', esc); clearInterval(watch);
@@ -89,7 +89,13 @@ function play() {
   document.addEventListener('keydown', esc); xo.tabIndex = -1; xo.focus({ preventScroll: true });
   v.addEventListener('playing', () => { started = true; xo.classList.add('ready'); try { localStorage.setItem(SEEN, '1'); } catch {} });
   v.addEventListener('ended', end); v.addEventListener('error', end);
-  const go = v.play(); if (go && go.catch) go.catch(() => setTimeout(() => { if (!started) end(); }, 1200));
+  /* sound: try with sound first. Browsers refuse that until the visitor has touched the page, so then it
+     plays silent and the first touch anywhere on the film turns the sound on (no button). */
+  const silent = () => { v.muted = true; const m = v.play(); if (m && m.catch) m.catch(() => setTimeout(() => { if (!started) end(); }, 1200)); };
+  v.muted = false; v.volume = .8;
+  const go = v.play(); if (go && go.catch) go.catch(() => { if (!over) silent(); });
+  const loud = () => { if (v.muted) { v.muted = false; const m = v.play(); if (m && m.catch) m.catch(silent); } };
+  ['click', 'touchend', 'keydown'].forEach(n => xo.addEventListener(n, loud));
   /* never keep anyone waiting: leave if it has not started in 5 s, or if it stalls */
   let last = -1, still = 0; const t0 = Date.now();
   const watch = setInterval(() => {
