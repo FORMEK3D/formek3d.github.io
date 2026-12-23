@@ -114,7 +114,7 @@ const D = {
   otto_role: ['The tech guy', 'الراجل التقني'],
   otto_p: [`Runs the site and your orders. Says little. Gets it done. 'Noted.'`, 'بيدير الموقع وطلباتك. كلامه قليل وشغله بيخلص. «اتسجّل.»'],
   otto_alt: ['Otto, a grey owl with orange glasses and headphones, waving', 'Otto\u200F، بومة رمادي بنضارة برتقاني وسماعات، بيشاور'],
-  crew_line: ['Blobby brings the idea. Mau approves it. Otto brings it to you.', 'Blobby بيجيب الفكرة. Mau بتوافق عليها. Otto بيوصّلهالك.'],
+  crew_line: ['Blobby brings the idea. Mau approves it. Otto gets it ready for you.', 'Blobby بيجيب الفكرة. Mau بتوافق عليها. Otto بيجهّزلك طلبك.'],
   promo_aria: ['FORMEK offers', 'عروض FORMEK'],
   choose_slide: ['Choose slide', 'اختار الشريحة'],
   slide_n: ['Slide {n}', 'شريحة {n}'],
