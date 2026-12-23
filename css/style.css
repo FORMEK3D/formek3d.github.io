@@ -287,3 +287,10 @@ html[dir=rtl] .foot .tag,html[dir=rtl] .hero h1{text-align:right}
 /* Otto button: no text bubble on small phones; footer keeps room so the button never covers it */
 @media(max-width:479px){.fabbub{display:none!important}}
 .foot{padding-bottom:104px}
+
+/* hidden always wins over display:grid/flex (shop empty message) */
+[hidden]{display:none!important}
+/* product badge sits under the photo so it never covers the product name */
+.card .ph{order:-1}
+.card .badge{position:static;align-self:flex-start;margin-bottom:10px;padding:6px 10px;font-size:11px}
+.gmain .badge{display:none}

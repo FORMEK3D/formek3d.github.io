@@ -24,5 +24,27 @@
 window.FORMEK_PRODUCTS = [
 
   /* ===================== ADD PRODUCTS HERE ===================== */
+  {
+    id: "snow-woman",
+    name_en: "Snow Woman", name_ar: "Snow Woman",
+    price: 100, size: "6 cm", category: "Keychains", badge: "CHRISTMAS DROP",
+    images: ["assets/products/snow-woman-1.webp"],
+    description_en: "A 3D-printed snow woman keychain with a pink Santa hat and a red scarf. 6 cm tall, with a metal ring and chain.",
+    description_ar: "ميدالية Snow Woman مطبوعة 3D، بطاقية كريسمس بمبي وسكارف أحمر. طولها 6 سم، ومعاها حلقة وسلسلة معدن."
+  },
+  {
+    id: "baskota",
+    name_en: "Baskota", name_ar: "Baskota",
+    price: 100, size: "6 cm", category: "Keychains", badge: "CHRISTMAS DROP",
+    images: ["assets/products/baskota-1.webp"],
+    description_en: "A 3D-printed gingerbread keychain with a Santa hat and a red bow tie. 6 cm tall, with a metal ring and chain.",
+    description_ar: "ميدالية Baskota مطبوعة 3D على شكل بسكوتة الكريسمس، بطاقية وبابيون أحمر. طولها 6 سم، ومعاها حلقة وسلسلة معدن."
+  }
 
 ];
+
+/* REVIEW MODE: while this is false, products show only to the owner (link with ?preview=1).
+   Set it to true to show them to everyone. */
+window.FORMEK_PRODUCTS_LIVE = false;
+try { if (!window.FORMEK_PRODUCTS_LIVE && sessionStorage.getItem('formek-preview') !== '1') window.FORMEK_PRODUCTS = []; }
+catch { if (!window.FORMEK_PRODUCTS_LIVE) window.FORMEK_PRODUCTS = []; }
