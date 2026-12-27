@@ -192,6 +192,8 @@ const D = {
   gifts_empty_t: ['Otto is preparing the gift designs.', 'Otto بيجهّز تصميمات الهدايا.'],
   gifts_empty_p: ['Tell us your idea on WhatsApp.', 'قولنا فكرتك على واتساب.'],
   ask_gift: ['Ask for a gift', 'اطلب هدية'],
+  gift_spec: ['Your name on it', 'عليها اسمك'],
+  gift_write: ['Add name', 'اكتب اسمك'],
   gift_name: ['Name on the keychain', 'الاسم اللي على المادلية'],
   gift_name_ph: ['e.g. BLOBBY', 'مثلًا: BLOBBY'],
   gift_name_hint: ['Up to {n} letters. We print it exactly as you write it.', 'لحد {n} حرف. هنطبعه زي ما تكتبه بالظبط.'],

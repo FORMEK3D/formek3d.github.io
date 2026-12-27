@@ -125,20 +125,32 @@ if (track) {
 const shopGrid = $('#shopGrid');
 if (shopGrid) {
   const cats = C.categories || [];
+  /* personalised gifts show here too; their button opens the gifts page, where the name is written */
+  const giftItems = giftDefs.map(g => ({ gift: g, cats: g.categories || ['Gifts'] }));
+  const inCat = (x, c) => x.gift ? x.cats.includes(c) : x.category === c;
+  const shopItems = [...giftItems, ...newestFirst()];
+  const giftCard = g => {
+    const n = (lang === 'ar' && g.name_ar) || g.name;
+    return `<article class="card">
+    <a class="ph" href="gifts.html" aria-label="${esc(TT('view', { name: n }))}">${g.photo ? `<img src="${esc(g.photo)}" alt="${esc(n)}" loading="lazy">` : ''}</a>
+    <h3><a href="gifts.html">${esc(n)}</a></h3><p class="spec" dir="auto">${T('gift_spec')}</p>
+    <p class="price">${priceHTML(g)}</p>
+    <a class="btn" href="gifts.html#giftGrid">${T('gift_write')}</a></article>`;
+  };
   const chips = $('#chips'), empty = $('#shopEmpty'), countEl = $('#shopCount');
   const slug = c => c.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   let cat = (location.hash || '').slice(1);
   if (!cats.some(c => slug(c) === cat)) cat = '';
   function drawShop() {
-    chips.innerHTML = [['', TT('all'), products.length], ...cats.map(c => [slug(c), catName(c), products.filter(p => p.category === c).length])]
+    chips.innerHTML = [['', TT('all'), shopItems.length], ...cats.map(c => [slug(c), catName(c), shopItems.filter(x => inCat(x, c)).length])]
       .map(([k, t, n]) => `<button class="chip" data-cat="${k}" aria-pressed="${k === cat}">${esc(t)} <span>${n}</span></button>`).join('');
-    const list = newestFirst().filter(p => !cat || slug(p.category || '') === cat);
-    shopGrid.innerHTML = list.map(card).join('');
+    const active = cats.find(c => slug(c) === cat), list = shopItems.filter(x => !active || inCat(x, active));
+    shopGrid.innerHTML = list.map(x => x.gift ? giftCard(x.gift) : card(x)).join('');
     shopGrid.hidden = !list.length;
     empty.hidden = !!list.length;
-    $('#emptyTitle').textContent = TT(products.length ? 'empty_t1' : 'empty_t0');
-    $('#emptyText').textContent = TT(products.length ? 'empty_p1' : 'empty_p0');
-    countEl.textContent = products.length ? (list.length === 1 ? TT('piece') : TT('pieces', { n: list.length })) : '';
+    $('#emptyTitle').textContent = TT(shopItems.length ? 'empty_t1' : 'empty_t0');
+    $('#emptyText').textContent = TT(shopItems.length ? 'empty_p1' : 'empty_p0');
+    countEl.textContent = shopItems.length ? (list.length === 1 ? TT('piece') : TT('pieces', { n: list.length })) : '';
   }
   chips.addEventListener('click', e => {
     const b = e.target.closest('[data-cat]'); if (!b) return;

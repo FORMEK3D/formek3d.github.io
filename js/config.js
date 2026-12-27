@@ -20,12 +20,13 @@ window.FORMEK = {
   /* Custom gifts page: one entry per gift design the customer can pick.
      price: ORIGINAL price in EGP (the sale above applies to gifts too).
      maxLetters: the customer writes a name (up to this many letters) and adds it to the cart.
+     categories: the shop filters it appears under.
      Without price + maxLetters the button opens WhatsApp instead. */
   gifts: [
     { id: "name-keychain", name: "Name Keychain", name_ar: "مادلية باسمك",
       desc: "Your name, 3D printed in red and white with a Santa hat. Metal ring and chain included.",
       desc_ar: "اسمك مطبوع 3D بالأحمر والأبيض، وعليه طاقية سانتا. ومعاها حلقة وسلسلة معدن.",
-      price: 100, maxLetters: 12, photo: "assets/gifts/name-keychain.webp" }
+      price: 100, maxLetters: 12, categories: ["Gifts", "Keychains"], photo: "assets/gifts/name-keychain.webp" }
   ],
 
   /* FAQ on the print service page. Empty = the whole section stays hidden (questions are answered on WhatsApp).
