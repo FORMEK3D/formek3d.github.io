@@ -56,7 +56,15 @@ const products = (window.FORMEK_PRODUCTS || []).map(p => p && ({ ...p, name_en: 
   .filter(p => p && p.id && p.name_en).map(p => ({
   ...p, images: Array.isArray(p.images) ? p.images.filter(Boolean) : (p.images ? [p.images] : [])
 }));
-const byId = id => products.find(p => p.id === id);
+/* personalised gifts (js/config.js): each name is its own cart line, saved under "gift-id::NAME" */
+const giftDefs = (C.gifts || []).filter(g => g && g.id && g.name && g.price > 0 && g.maxLetters > 0);
+const cleanName = (v, max) => [...String(v ?? '').replace(/\s+/g, ' ').trim()].slice(0, max).join('').trim();
+const giftById = key => {
+  const i = String(key).indexOf('::'); if (i < 1) return;
+  const g = giftDefs.find(x => x.id === key.slice(0, i)), custom = g && cleanName(key.slice(i + 2), g.maxLetters);
+  return custom ? { id: key, custom, name_en: `${g.name}: "${custom}"`, name_ar: `${g.name_ar || g.name}: \u2066"${custom.replace(/ /g, "\u00a0")}"\u2069`, price: g.price, images: g.photo ? [g.photo] : [], soldOut: g.soldOut } : undefined;
+};
+const byId = id => products.find(p => p.id === id) || giftById(id);
 const canBuy = p => p && !p.soldOut;
 const pName = p => (lang === 'ar' && p.name_ar) || p.name_en;
 const enName = p => p.name_en;
@@ -204,6 +212,7 @@ function add(id) {
   if (q >= C.maxQty) { openCart(); return; }
   cart[id] = q + 1; save(); render(); toast(T('noted'), true, 2500);
 }
+window.FORMEK_GIFTS = { priceHTML, addName: (g, name) => { const n = cleanName(name, g.maxLetters); if (!n) return false; add(`${g.id}::${n}`); return true; } };
 function setQty(id, q) { if (q <= 0) delete cart[id]; else cart[id] = Math.min(q, C.maxQty); save(); render(); }
 
 /* ---------- drawer ---------- */
@@ -229,7 +238,7 @@ function render() {
   }
   body.innerHTML = ls.map(({ p, q }) => `<div class="cline">
     <div class="th">${p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : ''}</div>
-    <div><h3>${esc(pName(p))}</h3><p class="lp">${priceHTML(p)}</p>
+    <div><h3${p.custom ? ' style="text-transform:none"' : ''}>${esc(pName(p))}</h3><p class="lp">${priceHTML(p)}</p>
       <div class="qty"><button data-dec="${esc(p.id)}" aria-label="${esc(TT('less'))} ${esc(pName(p))}">−</button><span>${q}</span>
       <button data-inc="${esc(p.id)}" aria-label="${esc(TT('more'))} ${esc(pName(p))}" ${q >= C.maxQty ? 'disabled' : ''}>+</button></div>
       ${q >= C.maxQty ? `<p class="maxnote">${T('need_more')} <a href="${wa(TT('wa_max', { n: C.maxQty, name: enName(p) }))}"${EXT}>${T('msg_us_wa')}</a></p>` : ''}
