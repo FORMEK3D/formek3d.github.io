@@ -131,11 +131,11 @@ if (shopGrid) {
   const shopItems = [...giftItems, ...newestFirst()];
   const giftCard = g => {
     const n = (lang === 'ar' && g.name_ar) || g.name;
-    return `<article class="card">
-    <a class="ph" href="gifts.html" aria-label="${esc(TT('view', { name: n }))}">${g.photo ? `<img src="${esc(g.photo)}" alt="${esc(n)}" loading="lazy">` : ''}</a>
+    return `<article class="card${g.soldOut ? ' sold' : ''}">
+    <a class="ph" href="gifts.html" aria-label="${esc(TT('view', { name: n }))}">${g.photo ? `<img src="${esc(g.photo)}" alt="${esc(n)}" loading="lazy">` : ''}</a>${g.soldOut ? `<span class="stamp">${T('sold_out')}</span>` : ''}
     <h3><a href="gifts.html">${esc(n)}</a></h3><p class="spec" dir="auto">${T('gift_spec')}</p>
     <p class="price">${priceHTML(g)}</p>
-    <a class="btn" href="gifts.html#giftGrid">${T('gift_write')}</a></article>`;
+    ${g.soldOut ? `<a class="btn navy" href="${wa(TT('wa_restock', { name: g.name }))}"${EXT}>${T('ask_restock')}</a>` : `<a class="btn" href="gifts.html#giftGrid">${T('gift_write')}</a>`}</article>`;
   };
   const chips = $('#chips'), empty = $('#shopEmpty'), countEl = $('#shopCount');
   const slug = c => c.toLowerCase().replace(/[^a-z0-9]+/g, '-');

@@ -1,0 +1,188 @@
+/* FORMEK owner page: add, edit, hide or delete products and publish them to the site.
+   It talks straight to GitHub with the owner's own key. The key stays in this browser only;
+   it is never written to the site and never sent anywhere except api.github.com. */
+(() => {
+if (window.self !== window.top) { document.body.textContent = ''; return; }
+const REPO = 'FORMEK3D/formek3d.github.io', BRANCH = 'main', FILE = 'js/products.js', API = 'https://api.github.com';
+const KEY = 'formek-owner-key', S0 = '/*DATA-START*/', S1 = '/*DATA-END*/', MAXP = 6;
+const CATS = { 'Keychains': 'ميداليات', 'Gifts': 'هدايا', 'Figures': 'مجسمات', 'Desk & Home': 'مكتب وبيت' };
+const $ = (s, r = document) => r.querySelector(s), app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get() { try { return localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || ''; } catch { return ''; } },
+  set(v, keep) { try { (keep ? localStorage : sessionStorage).setItem(KEY, v); } catch {} },
+  clear() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch {} } };
+let token = store.get(), data = null, draft = null, dirty = false;
+const fresh = {}; /* photos just published: shown from the phone until the site catches up */
+
+/* ---------- GitHub ---------- */
+class Fail extends Error {}
+async function gh(path, opt = {}) {
+  let r;
+  try {
+    r = await fetch(API + path, { method: opt.method || 'GET', cache: 'no-store',
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  } catch { throw new Fail('مفيش اتصال. اتأكد من الإنترنت وجرّب تاني، اللي كتبته لسه موجود.'); }
+  if (r.ok) return r.json();
+  const e = new Fail(r.status === 401 ? 'المفتاح مش شغال أو مدته خلصت. اعمل مفتاح جديد وادخل بيه.'
+    : r.status === 403 || r.status === 404 ? 'المفتاح مش مسموحله يعدّل الموقع. اتأكد إنك اخترت الـ repository الصح وContents على Read and write.'
+    : 'جيتهاب رفض الطلب دلوقتي. استنى دقيقة وجرّب تاني.');
+  e.status = r.status; throw e;
+}
+const R = `/repos/${REPO}`;
+const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const parse = src => {
+  const a = src.indexOf(S0), b = src.lastIndexOf(S1);
+  if (a < 0 || b < a) throw new Fail('ملف المنتجات شكله اتغيّر. كلّم Claude يصلّحه.');
+  const d = JSON.parse(src.slice(a + S0.length, b));
+  return { d: { products: d.products || [], gifts: d.gifts || [] }, write: n => src.slice(0, a + S0.length) + JSON.stringify(n, null, 2).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + src.slice(b) };
+};
+async function readAt(sha) { const f = await gh(`${R}/contents/${FILE}?ref=${sha}`); return parse(fromB64(f.content)); }
+async function load() { const ref = await gh(`${R}/git/ref/heads/${BRANCH}`); data = (await readAt(ref.object.sha)).d; }
+/* one commit with the photos and the list; the change is applied on the newest list, never on an old copy */
+async function publish(message, change, photos = [], retry = true) {
+  const blobs = [];
+  for (const p of photos) blobs.push({ path: p.path, mode: '100644', type: 'blob', sha: (p.sha ||= (await gh(`${R}/git/blobs`, { method: 'POST', body: { content: p.b64, encoding: 'base64' } })).sha) });
+  const head = (await gh(`${R}/git/ref/heads/${BRANCH}`)).object.sha, file = await readAt(head), next = file.d;
+  change(next);
+  const base = (await gh(`${R}/git/commits/${head}`)).tree.sha;
+  const tree = await gh(`${R}/git/trees`, { method: 'POST', body: { base_tree: base, tree: [...blobs, { path: FILE, mode: '100644', type: 'blob', content: file.write(next) }] } });
+  const c = await gh(`${R}/git/commits`, { method: 'POST', body: { message, tree: tree.sha, parents: [head] } });
+  try { await gh(`${R}/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: { sha: c.sha } }); }
+  catch (e) { if (retry && (e.status === 422 || e.status === 409)) return publish(message, change, photos, false); throw e; }
+  data = next;
+}
+
+/* ---------- photos: straightened, resized and compressed on the phone ---------- */
+const readB64 = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(b); });
+async function shrink(file) {
+  const url = URL.createObjectURL(file), im = new Image();
+  try { im.src = url; await im.decode(); } catch { throw new Fail('الصورة دي مش بتفتح هنا. جرّب صورة JPG أو PNG، أو سكرين شوت ليها.'); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  const k = Math.min(1, 1080 / im.naturalWidth, 1350 / im.naturalHeight), c = document.createElement('canvas');
+  c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+  let b = await new Promise(r => c.toBlob(r, 'image/webp', .86));
+  if (!b || b.type !== 'image/webp') { x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#ECEAEB'; x.fillRect(0, 0, c.width, c.height); b = await new Promise(r => c.toBlob(r, 'image/jpeg', .87)); }
+  return { url: URL.createObjectURL(b), b64: await readB64(b), ext: b.type === 'image/webp' ? 'webp' : 'jpg' };
+}
+
+/* ---------- one shape for both kinds ---------- */
+const fromP = p => ({ kind: 'products', id: p.id, en: p.name_en || p.name || '', ar: p.name_ar || '', price: p.price, size: p.size || '', cat: p.category || 'Keychains', badge: p.badge || '', imgs: [].concat(p.images || []).filter(Boolean).map(path => ({ path })), den: p.description_en || '', dar: p.description_ar || '', state: p.hidden ? 'hidden' : p.soldOut ? 'sold' : 'on', max: 12, src: p });
+const fromG = g => ({ kind: 'gifts', id: g.id, en: g.name || '', ar: g.name_ar || '', price: g.price, size: '', cat: (g.categories || []).find(c => c !== 'Gifts') || 'Gifts', badge: '', imgs: g.photo ? [{ path: g.photo }] : [], den: g.desc || '', dar: g.desc_ar || '', state: g.hidden ? 'hidden' : g.soldOut ? 'sold' : 'on', max: g.maxLetters || 12, src: g });
+const blank = () => ({ kind: 'products', id: '', en: '', ar: '', price: '', size: '', cat: 'Keychains', badge: '', imgs: [], den: '', dar: '', state: 'on', max: 12, src: {} });
+function toRow(d) {
+  const paths = d.imgs.map(i => i.path), flag = { soldOut: d.state === 'sold' || undefined, hidden: d.state === 'hidden' || undefined };
+  return d.kind === 'gifts'
+    ? { ...d.src, id: d.id, name: d.en, name_ar: d.ar || d.en, desc: d.den || undefined, desc_ar: d.dar || d.den || undefined, price: d.price, maxLetters: d.max, categories: [...new Set(['Gifts', d.cat])], photo: paths[0], ...flag }
+    : { ...d.src, id: d.id, name_en: d.en, name_ar: d.ar || d.en, price: d.price, size: d.size || undefined, category: d.cat, badge: d.badge || undefined, images: paths, description_en: d.den || undefined, description_ar: d.dar || d.den || undefined, ...flag };
+}
+const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'item';
+const STATE = { on: 'ظاهر على الموقع', sold: 'خلصان', hidden: 'مخفي' };
+
+/* ---------- screens ---------- */
+const toast = (t, ms = 4000) => { const b = $('#toast'); b.textContent = t; b.hidden = false; clearTimeout(b._t); b._t = setTimeout(() => b.hidden = true, ms); };
+const show = html => { app.innerHTML = html; scrollTo(0, 0); $('#signOut').hidden = !token; };
+
+function signIn(msg = '') {
+  const url = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'FORMEK products', description: 'FORMEK owner page', expires_in: '366', contents: 'write' });
+  show(`<h1>منتجات FORMEK</h1><p class="note">أول مرة بس: اعمل مفتاح يخلّي الصفحة دي تعدّل موقعك.</p>
+  <ol class="steps">
+    <li><a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">افتح صفحة المفتاح على GitHub</a> وادخل بحساب <b dir="ltr">FORMEK3D</b>.</li>
+    <li>عند <b dir="ltr">Repository access</b> اختار <b dir="ltr">Only select repositories</b>، ومنها <b dir="ltr">formek3d.github.io</b>.</li>
+    <li>اتأكد إن <b dir="ltr">Contents</b> مكتوب جنبها <b dir="ltr">Read and write</b>.</li>
+    <li>دوس <b dir="ltr">Generate token</b>، وانسخ المفتاح والصقه هنا.</li>
+  </ol>
+  <form id="in" novalidate><div class="f"><label for="tk">المفتاح</label><input id="tk" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..."><p class="err" id="tkE" role="alert">${esc(msg)}</p></div>
+  <div class="f"><label class="check"><input type="checkbox" id="keep" checked><span>افتكرني على الجهاز ده</span></label></div>
+  <div class="f"><button class="btn" type="submit">دخول</button></div></form>
+  <p class="box">المفتاح ده زي الباسورد. متبعتوش لحد ولا في أي شات. بيفضل على جهازك بس، ومتستخدمش "افتكرني" على جهاز مش بتاعك.</p>`);
+  $('#in').addEventListener('submit', async e => {
+    e.preventDefault(); const v = $('#tk').value.trim(), keep = $('#keep').checked, b = $('#in .btn');
+    if (!v) { $('#tkE').textContent = 'الصق المفتاح الأول.'; return; }
+    b.disabled = true; b.textContent = 'بنتأكد...'; token = v;
+    try { await gh(`${R}/git/blobs`, { method: 'POST', body: { content: 'ok', encoding: 'utf-8' } }); await load(); store.clear(); store.set(v, keep); list(); }
+    catch (x) { token = ''; $('#tkE').textContent = x instanceof Fail ? x.message : 'حصلت مشكلة. جرّب تاني.'; b.disabled = false; b.textContent = 'دخول'; }
+  });
+}
+function list() {
+  draft = null; dirty = false;
+  const items = [...data.gifts.map(fromG), ...data.products.map(fromP).reverse()];
+  show(`<h1>منتجاتك</h1><p class="note">${items.length ? 'دوس على أي منتج عشان تعدّله.' : 'لسه مفيش منتجات. ضيف أول واحد.'}</p>
+  <div class="f"><button class="btn" type="button" id="new">ضيف منتج جديد</button></div>
+  <ul class="list">${items.map((d, i) => `<li><button type="button" class="item${d.state === 'on' ? '' : ' off'}" data-i="${i}">${d.imgs[0] ? `<img src="${esc(fresh[d.imgs[0].path] || d.imgs[0].path)}" alt="">` : '<i></i>'}<span><b dir="auto">${esc(d.en)}</b><small>${esc(d.price)} جنيه، ${STATE[d.state]}${d.kind === 'gifts' ? '، بالاسم' : ''}</small></span><span class="go">تعديل</span></button></li>`).join('')}</ul>
+  <div class="f"><a class="link" href="shop.html" target="_blank" rel="noopener">شوف المتجر</a></div>`);
+  app.querySelectorAll('.item img').forEach(im => im.addEventListener('error', () => { im.style.visibility = 'hidden'; }, { once: true }));
+  $('#new').addEventListener('click', () => edit(blank()));
+  $('.list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) edit(items[+b.dataset.i]); });
+}
+function edit(d) {
+  draft = d; dirty = false; const old = !!d.id;
+  show(`<button type="button" class="link" id="back">رجوع للمنتجات</button><h1>${old ? 'تعديل المنتج' : 'منتج جديد'}</h1>
+  <form id="ed" novalidate>
+    <div class="f"><span class="lab">الصور</span><div class="photos" id="ph"></div><p class="hint" id="phH"></p><p class="err" id="eP" role="alert"></p></div>
+    <div class="f"><label for="en">الاسم بالإنجليزي</label><input id="en" type="text" dir="ltr" maxlength="50" autocomplete="off" value="${esc(d.en)}"><p class="err" id="eN" role="alert"></p></div>
+    <div class="f"><label for="ar">الاسم بالعربي <span class="opt">(لو سبته فاضي هيظهر الإنجليزي)</span></label><input id="ar" type="text" maxlength="50" autocomplete="off" value="${esc(d.ar)}"></div>
+    <div class="f"><label for="pr">السعر بالجنيه</label><input id="pr" type="text" inputmode="numeric" dir="ltr" maxlength="6" autocomplete="off" value="${esc(d.price)}"><p class="err" id="eR" role="alert"></p></div>
+    <div class="f"><label class="check"><input type="checkbox" id="named"${d.kind === 'gifts' ? ' checked' : ''}${old ? ' disabled' : ''}><span>الزبون يكتب اسمه عليه${old ? ' <span class="opt">(بيتحدد وقت الإضافة بس)</span>' : ''}</span></label></div>
+    <div class="f" id="mxF"><label for="mx">أقصى عدد حروف للاسم</label><input id="mx" type="text" inputmode="numeric" dir="ltr" maxlength="2" value="${esc(d.max)}"><p class="err" id="eM" role="alert"></p></div>
+    <div class="f"><span class="lab">القسم</span><div class="pick">${Object.entries(CATS).map(([k, t]) => `<label><input type="radio" name="cat" value="${esc(k)}"${k === d.cat ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+    <div class="two" id="szF"><div class="f"><label for="sz">المقاس <span class="opt">(اختياري)</span></label><input id="sz" type="text" dir="ltr" maxlength="20" placeholder="6 cm" value="${esc(d.size)}"></div>
+    <div class="f"><label for="bd">شريط على الصورة <span class="opt">(اختياري)</span></label><input id="bd" type="text" dir="ltr" maxlength="20" placeholder="NEW" value="${esc(d.badge)}"></div></div>
+    <div class="f"><label for="da">الوصف بالعربي <span class="opt">(اختياري)</span></label><textarea id="da" maxlength="400">${esc(d.dar)}</textarea></div>
+    <div class="f"><label for="de">الوصف بالإنجليزي <span class="opt">(اختياري)</span></label><textarea id="de" dir="ltr" maxlength="400">${esc(d.den)}</textarea></div>
+    <div class="f"><span class="lab">الحالة</span><div class="pick">${Object.entries({ on: 'ظاهر', sold: 'خلصان', hidden: 'مخفي' }).map(([k, t]) => `<label><input type="radio" name="st" value="${k}"${k === d.state ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+    <div class="bar"><p class="err" id="eS" role="alert"></p><button class="btn" type="submit" id="save">${old ? 'انشر التعديل' : 'انشر المنتج'}</button></div>
+  </form>
+  ${old ? `<button type="button" class="link" id="del">امسح المنتج</button><div id="delBox" hidden><p class="box">هيتشال من الموقع نهائي. لو عايز ترجّعه بعدين، اختار "مخفي" بدل المسح.</p><div class="two f"><button type="button" class="btn red" id="delY">امسحه</button><button type="button" class="btn ghost" id="delN">سيبه</button></div></div>` : ''}`);
+  const f = $('#ed'), limit = () => $('#named').checked ? 1 : MAXP;
+  const photos = () => {
+    const n = $('#named').checked; $('#mxF').hidden = !n; $('#szF').hidden = n;
+    $('#ph').innerHTML = d.imgs.map((p, i) => `<div class="photo"><img src="${esc(p.url || fresh[p.path] || p.path)}" alt="صورة ${i + 1}">${i ? '' : '<em>الأساسية</em>'}<button type="button" data-x="${i}">شيل</button></div>`).join('') + (d.imgs.length < limit() ? `<label class="addp"><span id="adT">${d.imgs.length ? 'ضيف صورة' : 'اختار صورة'}</span><input type="file" accept="image/*"${limit() > 1 ? ' multiple' : ''} aria-label="ضيف صورة"></label>` : '');
+    $('#phH').textContent = n ? 'صورة واحدة بالطول، مقاس 4:5 أحسن حاجة.' : `لحد ${MAXP} صور بالطول، مقاس 4:5 أحسن حاجة. أول صورة هي اللي بتظهر في المتجر.`;
+  };
+  photos();
+  f.addEventListener('input', e => { dirty = true; if (e.target.getAttribute('aria-invalid') === 'true') { e.target.setAttribute('aria-invalid', false); const m = e.target.closest('.f').querySelector('.err'); if (m) m.textContent = ''; } });
+  $('#named').addEventListener('change', () => { if ($('#named').checked) d.imgs = d.imgs.slice(0, 1); photos(); });
+  $('#ph').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) { d.imgs.splice(+b.dataset.x, 1); dirty = true; photos(); } });
+  $('#ph').addEventListener('change', async e => {
+    const fs = [...e.target.files].slice(0, limit() - d.imgs.length); if (!fs.length) return;
+    $('#eP').textContent = ''; $('#adT').textContent = 'بنجهّزها...';
+    for (const x of fs) try { d.imgs.push(await shrink(x)); dirty = true; } catch (er) { $('#eP').textContent = er instanceof Fail ? er.message : 'الصورة مدخلتش. جرّب صورة تانية.'; }
+    photos();
+  });
+  let sure = false;
+  $('#back').addEventListener('click', e => { if (dirty && !sure) { sure = true; e.target.textContent = 'فيه تعديلات متنشرتش. دوس تاني عشان تخرج من غيرها'; return; } list(); });
+  const busy = (on, t) => { app.querySelectorAll('button,input,textarea').forEach(x => { if (x.id !== 'named' || !old) x.disabled = on; }); if (t) $('#save').textContent = t; };
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const val = id => $('#' + id).value.trim().replace(/[ \t]+/g, ' '), num = id => Number(val(id).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
+    const n = { ...d, kind: $('#named').checked ? 'gifts' : 'products', en: val('en'), ar: val('ar'), price: num('pr'), max: num('mx'), size: val('sz'), badge: val('bd'), dar: val('da'), den: val('de'), cat: f.cat.value, state: f.st.value };
+    const bad = [['eP', null, !n.imgs.length && 'ضيف صورة واحدة على الأقل.'], ['eN', 'en', !/[A-Za-z0-9]/.test(n.en) && 'اكتب الاسم بحروف إنجليزي.'], ['eR', 'pr', !(Number.isInteger(n.price) && n.price > 0) && 'اكتب السعر رقم صحيح، زي 100.'], ['eM', 'mx', n.kind === 'gifts' && !(Number.isInteger(n.max) && n.max > 0 && n.max < 31) && 'اكتب رقم من 1 لـ 30.']];
+    let first = null;
+    for (const [er, inp, m] of bad) { $('#' + er).textContent = m || ''; if (inp) $('#' + inp).setAttribute('aria-invalid', !!m); if (m && !first) first = $('#' + (inp || er)); }
+    if (first) { first.scrollIntoView({ block: 'center' }); if (first.focus) first.focus({ preventScroll: true }); return; }
+    const label = $('#save').textContent; busy(true, 'بننشر، متقفلش الصفحة...'); $('#eS').textContent = '';
+    try {
+      const id = old ? d.id : `${slug(n.en)}`, stamp = Date.now().toString(36), up = [];
+      n.imgs = d.imgs.map((p, i) => { if (!p.b64) return p; p.path ||= `assets/${n.kind}/${id}-${stamp}-${i + 1}.${p.ext}`; up.push(p); return p; });
+      await publish(old ? `Owner: update ${n.en}` : `Owner: add ${n.en}`, all => {
+        const arr = all[n.kind], used = new Set([...all.products, ...all.gifts].map(x => x.id));
+        if (old) { const k = arr.findIndex(x => x.id === id); n.id = id; if (k < 0) arr.push(toRow(n)); else arr[k] = toRow(n); }
+        else { let u = id, k = 2; while (used.has(u)) u = `${id}-${k++}`; n.id = u; arr.push(toRow(n)); }
+      }, up);
+      up.forEach(p => { fresh[p.path] = p.url; });
+      list(); toast('اتنشر. هيظهر على الموقع خلال دقيقتين، وممكن ياخد لحد 10 دقايق.', 9000);
+    } catch (x) { busy(false, label); $('#eS').textContent = x instanceof Fail ? x.message : 'محصلش نشر. جرّب تاني، اللي كتبته لسه موجود.'; if (x.status === 401) { store.clear(); } }
+  });
+  if (old) {
+    $('#del').addEventListener('click', () => { $('#delBox').hidden = false; $('#delN').focus(); });
+    $('#delN').addEventListener('click', () => { $('#delBox').hidden = true; $('#del').focus(); });
+    $('#delY').addEventListener('click', async () => {
+      busy(true); $('#delY').textContent = 'بنمسح...';
+      try { await publish(`Owner: remove ${d.en}`, all => { all[d.kind] = all[d.kind].filter(x => x.id !== d.id); }); list(); toast('اتمسح. هيختفي من الموقع خلال دقايق.', 7000); }
+      catch (x) { busy(false); $('#delY').textContent = 'امسحه'; $('#eS').textContent = x instanceof Fail ? x.message : 'محصلش مسح. جرّب تاني.'; }
+    });
+  }
+}
+$('#signOut').addEventListener('click', () => { store.clear(); token = ''; data = null; signIn(); });
+if (!token) signIn(); else load().then(list).catch(e => { if (e.status === 401) { store.clear(); token = ''; } if (token) { show(`<h1>منتجات FORMEK</h1><p class="err">${esc(e instanceof Fail ? e.message : 'حصلت مشكلة في التحميل.')}</p><div class="f"><button class="btn" id="again" type="button">جرّب تاني</button></div>`); $('#again').addEventListener('click', () => location.reload()); } else signIn(e.message); });
+})();

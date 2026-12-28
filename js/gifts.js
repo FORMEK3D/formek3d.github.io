@@ -18,7 +18,9 @@ if (gifts.length) {
       <p class="ghint" id="gh${i}">${esc(TT('gift_name_hint', { n: g.maxLetters }))}</p>
       <p class="err" id="ge${i}" role="alert"></p>
       <button class="btn" type="submit">${T('add_cart')}</button></form>`
-      : `<a class="btn" href="${link(g)}">${T('choose_design')}</a>`;
+      : g.soldOut
+        ? `<p class="gdesc"><b>${T('sold_out')}</b></p><a class="btn navy" href="https://wa.me/${C.whatsapp}?text=${encodeURIComponent(TT('wa_restock', { name: g.name }))}">${T('ask_restock')}</a>`
+        : `<a class="btn" href="${link(g)}">${T('choose_design')}</a>`;
     return `<article class="gcard">
     <div class="ph">${g.photo ? `<img src="${esc(g.photo)}" alt="${esc(name)}" width="1080" height="1350">` : ''}</div>
     <div class="ginfo"><h2>${esc(name)}</h2>${g.price > 0 ? `<p class="price">${G.priceHTML(g)}</p>` : ''}${desc ? `<p class="gdesc">${esc(desc)}</p>` : ''}
