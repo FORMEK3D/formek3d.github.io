@@ -24,7 +24,7 @@ async function gh(path, opt = {}) {
   } catch { throw new Fail('مفيش اتصال. اتأكد من الإنترنت وجرّب تاني، اللي كتبته لسه موجود.'); }
   if (r.ok) return r.json();
   const e = new Fail(r.status === 401 ? 'المفتاح مش شغال أو مدته خلصت. اعمل مفتاح جديد وادخل بيه.'
-    : r.status === 403 || r.status === 404 ? 'المفتاح مش مسموحله يعدّل الموقع. اتأكد إنك اخترت الـ repository الصح وContents على Read and write.'
+    : r.status === 403 || r.status === 404 ? 'المفتاح مش مسموحله يعدّل الموقع. اتأكد إنك عملته من حساب FORMEK3D، واخترت formek3d.github.io، وContents على Read and write.'
     : 'جيتهاب رفض الطلب دلوقتي. استنى دقيقة وجرّب تاني.');
   e.status = r.status; throw e;
 }
@@ -83,7 +83,7 @@ const toast = (t, ms = 4000) => { const b = $('#toast'); b.textContent = t; b.hi
 const show = html => { app.innerHTML = html; scrollTo(0, 0); $('#signOut').hidden = !token; };
 
 function signIn(msg = '') {
-  const url = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'FORMEK products', description: 'FORMEK owner page', expires_in: '366', contents: 'write' });
+  const url = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'FORMEK products', description: 'FORMEK owner page', expires_in: '365', contents: 'write' });
   show(`<h1>منتجات FORMEK</h1><p class="note">أول مرة بس: اعمل مفتاح يخلّي الصفحة دي تعدّل موقعك.</p>
   <ol class="steps">
     <li><a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">افتح صفحة المفتاح على GitHub</a> وادخل بحساب <b dir="ltr">FORMEK3D</b>.</li>
