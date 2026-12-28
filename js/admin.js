@@ -91,11 +91,13 @@ function signIn(msg = '') {
     <li>اتأكد إن <b dir="ltr">Contents</b> مكتوب جنبها <b dir="ltr">Read and write</b>.</li>
     <li>دوس <b dir="ltr">Generate token</b>، وانسخ المفتاح والصقه هنا.</li>
   </ol>
-  <form id="in" novalidate><div class="f"><label for="tk">المفتاح</label><input id="tk" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..."><button type="button" class="link" id="see" aria-pressed="false">اظهر اللي لصقته</button><p class="err" id="tkE" role="alert">${esc(msg)}</p></div>
+  <form id="in" novalidate><div class="f"><label for="tk">المفتاح</label><input id="tk" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الصق المفتاح هنا"><button type="button" class="link" id="see" aria-pressed="false">اظهر اللي لصقته</button><p class="err" id="tkE" role="alert">${esc(msg)}</p></div>
   <div class="f"><label class="check"><input type="checkbox" id="keep" checked><span>افتكرني على الجهاز ده</span></label></div>
   <div class="f"><button class="btn" type="submit">دخول</button></div></form>
   <p class="box">المفتاح ده زي الباسورد. متبعتوش لحد ولا في أي شات. بيفضل على جهازك بس، ومتستخدمش "افتكرني" على جهاز مش بتاعك.</p>`);
   $('#tk').addEventListener('focus', e => e.target.select());
+  /* a whole key was pasted: clear the old message and sign in without another tap */
+  $('#tk').addEventListener('input', e => { $('#tkE').textContent = ''; if (/github_pat_[A-Za-z0-9_]{80,}/.test(e.target.value.replace(/[^A-Za-z0-9_]/g, '')) && !$('#in .btn').disabled) $('#in').requestSubmit(); });
   $('#see').addEventListener('click', e => { const t = $('#tk'), on = t.type === 'password'; t.type = on ? 'text' : 'password'; e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'اخفيه' : 'اظهر اللي لصقته'; });
   $('#in').addEventListener('submit', async e => {
     e.preventDefault(); const raw = $('#tk').value.replace(/[^A-Za-z0-9_]/g, ''), keep = $('#keep').checked, b = $('#in .btn');

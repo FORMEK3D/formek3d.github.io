@@ -32,6 +32,7 @@ input[type=text],input[type=number],input[type=password],textarea{width:100%;min
 textarea{min-height:92px;resize:vertical;font-weight:600;font-size:16px}
 input:focus,textarea:focus{border-color:var(--teal);outline:none}
 [aria-invalid=true]{border-color:var(--red)!important}
+#tk:placeholder-shown{direction:rtl}
 ::placeholder{color:#75818a;opacity:1;font-weight:600}
 .hint{font-size:14px;color:var(--muted);margin-top:6px}
 .err{font-size:15px;font-weight:800;color:var(--red);margin-top:6px}
