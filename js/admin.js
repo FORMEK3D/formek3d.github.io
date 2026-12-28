@@ -91,18 +91,19 @@ function signIn(msg = '') {
     <li>اتأكد إن <b dir="ltr">Contents</b> مكتوب جنبها <b dir="ltr">Read and write</b>.</li>
     <li>دوس <b dir="ltr">Generate token</b>، وانسخ المفتاح والصقه هنا.</li>
   </ol>
-  <form id="in" novalidate><div class="f"><label for="tk">المفتاح</label><input id="tk" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..."><p class="err" id="tkE" role="alert">${esc(msg)}</p></div>
+  <form id="in" novalidate><div class="f"><label for="tk">المفتاح</label><input id="tk" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..."><button type="button" class="link" id="see" aria-pressed="false">اظهر اللي لصقته</button><p class="err" id="tkE" role="alert">${esc(msg)}</p></div>
   <div class="f"><label class="check"><input type="checkbox" id="keep" checked><span>افتكرني على الجهاز ده</span></label></div>
   <div class="f"><button class="btn" type="submit">دخول</button></div></form>
   <p class="box">المفتاح ده زي الباسورد. متبعتوش لحد ولا في أي شات. بيفضل على جهازك بس، ومتستخدمش "افتكرني" على جهاز مش بتاعك.</p>`);
   $('#tk').addEventListener('focus', e => e.target.select());
+  $('#see').addEventListener('click', e => { const t = $('#tk'), on = t.type === 'password'; t.type = on ? 'text' : 'password'; e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'اخفيه' : 'اظهر اللي لصقته'; });
   $('#in').addEventListener('submit', async e => {
     e.preventDefault(); const raw = $('#tk').value.replace(/[^A-Za-z0-9_]/g, ''), keep = $('#keep').checked, b = $('#in .btn');
     if (!raw) { $('#tkE').textContent = 'الصق المفتاح الأول.'; return; }
     /* two keys pasted one after the other: try each, newest paste first */
     const keys = raw.split(/(?=github_pat_)/).filter(k => k.startsWith('github_pat_')).reverse();
-    if (!keys.length) { $('#tkE').textContent = 'اللي اتلصق ده مش المفتاح. المفتاح بيبدأ بـ github_pat_ وبيتنسخ من علامة النسخ اللي جنبه على GitHub.'; $('#tk').value = ''; $('#tk').focus(); return; }
-    if (keys.every(k => k.length < 80)) { $('#tkE').textContent = 'المفتاح اتنسخ ناقص. ارجع لـ GitHub ودوس علامة النسخ اللي جنبه، والصقه تاني.'; $('#tk').value = ''; $('#tk').focus(); return; }
+    if (!keys.length) { $('#tkE').textContent = 'اللي اتلصق ده مش المفتاح. دوس "اظهر اللي لصقته": لازم يبدأ بـ github_pat_ (باسورد GitHub مينفعش هنا).'; return; }
+    if (keys.every(k => k.length < 80)) { $('#tkE').textContent = 'المفتاح اتنسخ ناقص. ارجع لـ GitHub ودوس علامة النسخ اللي جنبه، والصقه تاني.'; return; }
     b.disabled = true; b.textContent = 'بنتأكد...'; $('#tkE').textContent = '';
     try {
       let bad = null, ok = false;
