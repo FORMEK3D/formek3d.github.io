@@ -322,3 +322,5 @@ html[dir=rtl] .foot .tag,html[dir=rtl] .hero h1{text-align:right}
 /* wide phones: icon + number only, so the word never runs into the number */
 @media(max-width:560px){.cartbtn .t{display:none}}
 .cartbtn{flex:none}
+
+.salebar p{margin:0}.salebar p+p{margin-top:6px}

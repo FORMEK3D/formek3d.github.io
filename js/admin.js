@@ -38,7 +38,7 @@ const parse = src => {
   const a = src.indexOf(S0), b = src.lastIndexOf(S1);
   if (a < 0 || b < a) throw new Fail('ملف المنتجات شكله اتغيّر. كلّم Claude يصلّحه.');
   const d = JSON.parse(src.slice(a + S0.length, b));
-  return { d: { products: d.products || [], gifts: d.gifts || [] }, write: n => src.slice(0, a + S0.length) + JSON.stringify(n, null, 2).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + src.slice(b) };
+  return { d: { products: d.products || [], gifts: d.gifts || [], offers: d.offers || [] }, write: n => src.slice(0, a + S0.length) + JSON.stringify(n, null, 2).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + src.slice(b) };
 };
 async function readAt(sha) { const f = await gh(`${R}/contents/${FILE}?ref=${sha}`); return parse(fromB64(f.content)); }
 async function load() { const ref = await gh(`${R}/git/ref/heads/${BRANCH}`); data = (await readAt(ref.object.sha)).d; }
@@ -120,10 +120,81 @@ function signIn(msg = '') {
     catch (x) { token = ''; $('#tkE').textContent = x instanceof Fail ? x.message : 'حصلت مشكلة. جرّب تاني.'; b.disabled = false; b.textContent = 'دخول'; }
   });
 }
+const tabs = on => `<nav class="tabs" aria-label="الأقسام"><button type="button" id="tP"${on === 'p' ? ' aria-current="page"' : ''}>المنتجات</button><button type="button" id="tO"${on === 'o' ? ' aria-current="page"' : ''}>العروض</button></nav>`;
+const wireTabs = () => { $('#tP').addEventListener('click', list); $('#tO').addEventListener('click', offers); };
+
+/* ---------- offers. Times are typed and shown in Cairo time, whatever the phone is set to ---------- */
+const cairo = t => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(t)).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; };
+const toUTC = v => { const g = Date.parse(v + 'Z'); if (!g) return NaN; let t = g; for (let i = 0; i < 2; i++) t = g - (Date.parse(cairo(t) + 'Z') - t); return t; };
+const nice = t => new Date(t).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
+const phase = o => Date.now() >= Date.parse(o.ends) ? 'خلص' : Date.now() < Date.parse(o.starts) ? `هيبدأ ${nice(o.starts)}` : `شغال لحد ${nice(o.ends)}`;
+const pieces = () => [...data.gifts.map(fromG), ...data.products.map(fromP).reverse()];
+function offers() {
+  draft = null; dirty = false; const os = [...(data.offers || [])].reverse();
+  show(`${tabs('o')}<h1>عروضك</h1><p class="note">${os.length ? 'دوس على أي عرض عشان تعدّله أو توقفه.' : 'مفيش عروض دلوقتي. الأسعار كلها أصلية.'}</p>
+  <div class="f"><button class="btn" type="button" id="new">اعمل عرض جديد</button></div>
+  <ul class="list">${os.map((o, i) => `<li><button type="button" class="item offer" data-i="${i}"><span class="pct" dir="ltr">-${esc(o.percent)}%</span><span><b dir="auto">${esc(o.name_ar || o.name_en)}</b><small>${esc(phase(o))}، ${o.items === 'all' ? 'كل المنتجات' : (n => n === 1 ? 'منتج واحد' : n === 2 ? 'منتجين' : n < 11 ? `${n} منتجات` : `${n} منتج`)((o.items || []).length)}</small></span><span class="go">تعديل</span></button></li>`).join('')}</ul>`);
+  wireTabs();
+  $('#new').addEventListener('click', () => editOffer(null));
+  $('.list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) editOffer(os[+b.dataset.i]); });
+}
+function editOffer(o) {
+  dirty = false; const now = Date.now(), all = !o || o.items === 'all', ps = pieces(), d = o || { name_ar: '', name_en: '', percent: '', items: 'all', starts: '', ends: '' };
+  const later = o && Date.parse(o.starts) > now;
+  show(`<button type="button" class="link" id="back">رجوع للعروض</button><h1>${o ? 'تعديل العرض' : 'عرض جديد'}</h1>
+  <form id="of" novalidate>
+    <div class="f"><label for="oa">اسم العرض</label><input id="oa" type="text" maxlength="40" autocomplete="off" placeholder="عرض راس السنة" value="${esc(d.name_ar)}"><p class="err" id="eA" role="alert"></p></div>
+    <div class="f"><label for="oe">الاسم بالإنجليزي <span class="opt">(اختياري)</span></label><input id="oe" type="text" dir="ltr" maxlength="40" autocomplete="off" placeholder="New Year offer" value="${esc(d.name_en)}"></div>
+    <div class="f"><label for="op">الخصم كام في المية</label><input id="op" type="text" inputmode="numeric" dir="ltr" maxlength="2" autocomplete="off" placeholder="20" value="${esc(d.percent)}"><p class="err" id="eC" role="alert"></p></div>
+    <div class="f"><span class="lab">على إيه</span><div class="pick"><label><input type="radio" name="on" value="all"${all ? ' checked' : ''}><span>كل المنتجات</span></label><label><input type="radio" name="on" value="some"${all ? '' : ' checked'}><span>منتجات أختارها</span></label></div>
+      <div id="its">${ps.map(p => `<label class="check"><input type="checkbox" name="it" value="${esc(p.id)}" data-p="${esc(p.price)}"${!all && o.items.includes(p.id) ? ' checked' : ''}><span><bdi>${esc(p.en)}</bdi> <span class="opt" data-now></span></span></label>`).join('')}</div><p class="err" id="eI" role="alert"></p></div>
+    <div class="f"><span class="lab">يبدأ</span><div class="pick"><label><input type="radio" name="wh" value="now"${later ? '' : ' checked'}><span>${o && !later ? 'بدأ خلاص' : 'أول ما أنشره'}</span></label><label><input type="radio" name="wh" value="later"${later ? ' checked' : ''}><span>في معاد تاني</span></label></div>
+      <div id="stF"><label class="sr" for="os">معاد البداية</label><input id="os" type="datetime-local" dir="ltr" value="${later ? cairo(o.starts) : ''}"><p class="err" id="eB" role="alert"></p></div></div>
+    <div class="f"><label for="oz">يخلص امتى <span class="opt">(بتوقيت القاهرة)</span></label><input id="oz" type="datetime-local" dir="ltr" value="${o ? cairo(o.ends) : ''}"><p class="hint">العرض بيقف لوحده في المعاد ده، والأسعار ترجع زي ما كانت.</p><p class="err" id="eZ" role="alert"></p></div>
+    <div class="bar"><p class="err" id="eS" role="alert"></p><button class="btn" type="submit" id="save">${o ? 'انشر التعديل' : 'انشر العرض'}</button></div>
+  </form>
+  ${o ? `<button type="button" class="link" id="del">وقّف العرض وامسحه</button><div id="delBox" hidden><p class="box">الأسعار هترجع أصلية لكل المنتجات اللي فيه.</p><div class="two f"><button type="button" class="btn red" id="delY">امسحه</button><button type="button" class="btn ghost" id="delN">سيبه</button></div></div>` : ''}`);
+  const f = $('#of'), val = id => $('#' + id).value.trim().replace(/\s+/g, ' '), pct = () => Number(val('op').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
+  const sync = () => {
+    $('#its').hidden = f.on.value === 'all'; $('#stF').hidden = f.wh.value === 'now'; const n = pct();
+    f.querySelectorAll('[name=it]').forEach(x => { const p = +x.dataset.p; x.parentNode.querySelector('[data-now]').textContent = n > 0 && n < 100 ? `(من ${p} لـ ${Math.round(p * (100 - n) / 100)} جنيه)` : `(${p} جنيه)`; });
+  };
+  sync(); f.addEventListener('input', e => { dirty = true; sync(); if (e.target.getAttribute('aria-invalid') === 'true') { e.target.setAttribute('aria-invalid', false); const m = e.target.parentNode.querySelector('.err'); if (m) m.textContent = ''; } if (['it', 'on'].includes(e.target.name)) $('#eI').textContent = ''; });
+  let sure = false;
+  $('#back').addEventListener('click', e => { if (dirty && !sure) { sure = true; e.target.textContent = 'فيه تعديلات متنشرتش. دوس تاني عشان تخرج من غيرها'; return; } offers(); });
+  const busy = (on, t) => { app.querySelectorAll('button,input').forEach(x => x.disabled = on); if (t) $('#save').textContent = t; };
+  const fail = x => { $('#eS').textContent = x instanceof Fail ? x.message : 'محصلش نشر. جرّب تاني، اللي كتبته لسه موجود.'; };
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const items = f.on.value === 'all' ? 'all' : [...f.querySelectorAll('[name=it]:checked')].map(x => x.value), later2 = f.wh.value === 'later';
+    const starts = later2 ? toUTC($('#os').value) : (o && !later ? Date.parse(o.starts) : Date.now()), ends = toUTC($('#oz').value), n = pct();
+    const bad = [['eA', 'oa', !val('oa') && 'اكتب اسم للعرض، زي "عرض راس السنة".'], ['eC', 'op', !(Number.isInteger(n) && n > 0 && n < 91) && 'اكتب رقم من 1 لـ 90.'], ['eI', null, items !== 'all' && !items.length && 'اختار منتج واحد على الأقل.'],
+      ['eB', 'os', later2 && !(starts > Date.now()) && 'اختار معاد لسه مجاش.'], ['eZ', 'oz', !(ends > Date.now()) ? 'اختار معاد لسه مجاش.' : ends <= starts && 'معاد النهاية لازم يكون بعد البداية.']];
+    let first = null;
+    for (const [er, inp, m] of bad) { $('#' + er).textContent = m || ''; if (inp) $('#' + inp).setAttribute('aria-invalid', !!m); if (m && !first) first = $('#' + (inp || er)); }
+    if (first) { first.scrollIntoView({ block: 'center' }); if (inpFocus(first)) first.focus({ preventScroll: true }); return; }
+    const row = { id: o ? o.id : 'offer-' + Date.now().toString(36), name_ar: val('oa'), name_en: val('oe') || val('oa'), percent: n, items, starts: new Date(starts).toISOString(), ends: new Date(ends).toISOString() }, label = $('#save').textContent;
+    busy(true, 'بننشر، متقفلش الصفحة...'); $('#eS').textContent = '';
+    try {
+      await publish('Owner: update offers', allD => { const k = allD.offers.findIndex(x => x.id === row.id); if (k < 0) allD.offers.push(row); else allD.offers[k] = row; });
+      offers(); toast('العرض اتنشر. هيظهر على الموقع خلال دقيقتين، وممكن ياخد لحد 10 دقايق.', 9000);
+    } catch (x) { busy(false, label); fail(x); }
+  });
+  if (o) {
+    $('#del').addEventListener('click', () => { $('#delBox').hidden = false; $('#delN').focus(); });
+    $('#delN').addEventListener('click', () => { $('#delBox').hidden = true; $('#del').focus(); });
+    $('#delY').addEventListener('click', async () => {
+      busy(true); $('#delY').textContent = 'بنمسح...';
+      try { await publish('Owner: remove offer', allD => { allD.offers = allD.offers.filter(x => x.id !== o.id); }); offers(); toast('العرض وقف. الأسعار هترجع أصلية خلال دقايق.', 7000); }
+      catch (x) { busy(false); $('#delY').textContent = 'امسحه'; fail(x); }
+    });
+  }
+}
+const inpFocus = x => x.matches('input');
 function list() {
   draft = null; dirty = false;
-  const items = [...data.gifts.map(fromG), ...data.products.map(fromP).reverse()];
-  show(`<h1>منتجاتك</h1><p class="note">${items.length ? 'دوس على أي منتج عشان تعدّله.' : 'لسه مفيش منتجات. ضيف أول واحد.'}</p>
+  const items = pieces();
+  show(`${tabs('p')}<h1>منتجاتك</h1><p class="note">${items.length ? 'دوس على أي منتج عشان تعدّله.' : 'لسه مفيش منتجات. ضيف أول واحد.'}</p>
   <div class="f"><button class="btn" type="button" id="new">ضيف منتج جديد</button></div>
   <ul class="list">${items.map((d, i) => `<li><button type="button" class="item${d.state === 'on' ? '' : ' off'}" data-i="${i}">${d.imgs[0] ? `<img src="${esc(fresh[d.imgs[0].path] || d.imgs[0].path)}" alt="">` : '<i></i>'}<span><b dir="auto">${esc(d.en)}</b><small>${esc(d.price)} جنيه، ${STATE[d.state]}${d.kind === 'gifts' ? '، بالاسم' : ''}</small></span><span class="go">تعديل</span></button></li>`).join('')}</ul>
   <div class="f"><a class="link" href="shop.html" target="_blank" rel="noopener">شوف المتجر</a></div>
@@ -136,6 +207,7 @@ function list() {
     b.hidden = false; $('#qrB').textContent = 'اخفي المربع'; b.scrollIntoView({ block: 'center' }); qrT = setTimeout(qrOff, 120000);
   });
   app.querySelectorAll('.item img').forEach(im => im.addEventListener('error', () => { im.style.visibility = 'hidden'; }, { once: true }));
+  wireTabs();
   $('#new').addEventListener('click', () => edit(blank()));
   $('.list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) edit(items[+b.dataset.i]); });
 }
@@ -203,7 +275,7 @@ function edit(d) {
     $('#delN').addEventListener('click', () => { $('#delBox').hidden = true; $('#del').focus(); });
     $('#delY').addEventListener('click', async () => {
       busy(true); $('#delY').textContent = 'بنمسح...';
-      try { await publish(`Owner: remove ${d.en}`, all => { all[d.kind] = all[d.kind].filter(x => x.id !== d.id); }); list(); toast('اتمسح. هيختفي من الموقع خلال دقايق.', 7000); }
+      try { await publish(`Owner: remove ${d.en}`, all => { all[d.kind] = all[d.kind].filter(x => x.id !== d.id); all.offers.forEach(o => { if (Array.isArray(o.items)) o.items = o.items.filter(x => x !== d.id); }); }); list(); toast('اتمسح. هيختفي من الموقع خلال دقايق.', 7000); }
       catch (x) { busy(false); $('#delY').textContent = 'امسحه'; $('#eS').textContent = x instanceof Fail ? x.message : 'محصلش مسح. جرّب تاني.'; }
     });
   }

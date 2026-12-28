@@ -37,19 +37,24 @@ burger.addEventListener('click', () => burger.setAttribute('aria-expanded', nav.
 $('#menu').addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); } });
 
 /* ---------- products (from js/products.js) ---------- */
-/* sale (js/config.js): runs until its end time. Before the opening, visitors only see the countdown,
-   so a page opened early already has the sale ready when the countdown finishes. */
-const S = C.sale || {}, saleEnd = Date.parse(S.ends);
-const saleOn = () => S.percent > 0 && Date.now() < saleEnd;
-const priceNow = p => saleOn() ? Math.round(Number(p.price || 0) * (100 - S.percent) / 100) : Number(p.price || 0);
-const priceHTML = p => saleOn()
-  ? `<span class="sr">${T('sale_was')} </span><s>${egp(p.price)}</s> <span class="sr">${T('sale_now')} </span><b class="now">${egp(priceNow(p))}</b> <span class="off" dir="ltr">-${S.percent}%</span>`
+/* offers (js/products.js): each one runs by itself from `starts` to `ends`. A piece takes the biggest offer it is in. */
+const offersOn = () => (C.offers || []).filter(o => Date.now() < Date.parse(o.ends) && !(Date.now() < Date.parse(o.starts)));
+const inOffer = (o, id) => o.items === 'all' || (Array.isArray(o.items) && o.items.includes(String(id).split('::')[0]));
+const offPct = p => Math.max(0, ...offersOn().filter(o => inOffer(o, p.id)).map(o => o.percent));
+const priceNow = p => Math.round(Number(p.price || 0) * (100 - offPct(p)) / 100);
+const priceHTML = p => offPct(p)
+  ? `<span class="sr">${T('sale_was')} </span><s>${egp(p.price)}</s> <span class="sr">${T('sale_now')} </span><b class="now">${egp(priceNow(p))}</b> <span class="off" dir="ltr">-${offPct(p)}%</span>`
   : egp(p.price);
-if (saleOn() && (window.FORMEK_PRODUCTS || []).length) {
-  const bar = document.createElement('p'); bar.className = 'salebar';
-  bar.innerHTML = `<b>${esc(TT('sale_h', { n: S.percent }))}</b> <span>${esc(TT('sale_until', { t: lang === 'ar' ? S.until_ar : S.until_en }))}</span>`;
-  $('#main').prepend(bar);
-  if (saleEnd - Date.now() < 2e9) setTimeout(() => location.reload(), saleEnd - Date.now() + 1000);
+{
+  const pieces = [...(window.FORMEK_PRODUCTS || []), ...(C.gifts || [])], on = offersOn().filter(o => pieces.some(p => p && inOffer(o, p.id)));
+  const till = t => new Date(t).toLocaleString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
+  if (on.length) {
+    const bar = document.createElement('div'); bar.className = 'salebar';
+    bar.innerHTML = on.sort((a, b) => b.percent - a.percent).slice(0, 3).map(o => `<p><b>${esc(TT(o.items === 'all' ? 'sale_h' : 'sale_h_some', { t: (lang === 'ar' && o.name_ar) || o.name_en || o.name_ar, n: o.percent }))}</b> <span>${esc(TT('sale_until', { t: till(o.ends) }))}</span></p>`).join('');
+    $('#main').prepend(bar);
+  }
+  const next = Math.min(...(C.offers || []).flatMap(o => [Date.parse(o.starts), Date.parse(o.ends)]).filter(t => t > Date.now()));
+  if (next - Date.now() < 2e9) setTimeout(() => location.reload(), next - Date.now() + 1000);
 }
 
 const products = (window.FORMEK_PRODUCTS || []).map(p => p && ({ ...p, name_en: p.name_en || p.name, description_en: p.description_en || p.description }))
@@ -280,7 +285,7 @@ function message(name, orderNo, saved) {
   const items = lines().map(({ p, q }) => `• ${enName(p)} × ${q} — ${egp(q * priceNow(p))}`).join('\n');
   return [TT('wa_order'), '',
     orderNo ? `${TT('order')}: ${orderNo}` : (saved === false ? TT('wa_not_saved') : null),
-    `${TT('wa_name')}: ${name}`, '', items, '', saleOn() ? TT('wa_sale', { n: S.percent }) : null, `${TT('total')}: ${egp(total())}`, TT('pickup')
+    `${TT('wa_name')}: ${name}`, '', items, '', lines().some(l => offPct(l.p)) ? TT('wa_sale') : null, `${TT('total')}: ${egp(total())}`, TT('pickup')
   ].filter(l => l !== null).join('\n');
 }
 async function saveOrder(payload) {

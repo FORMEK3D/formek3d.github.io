@@ -2,7 +2,8 @@
    Edit them from the owner page: admin.html (it rewrites the part between the two DATA marks).
    products: normal pieces. The newest goes last.
    gifts:    pieces the customer writes a name on (price + maxLetters).
-   price is always the ORIGINAL price; a sale is set in js/config.js.
+   price is always the ORIGINAL price; offers take their percent off it while they run.
+   offers:   percent off every piece (items: "all") or the listed ids, from starts to ends. The biggest one wins.
    soldOut: true shows "Sold out". hidden: true takes it off the site but keeps it here. */
 window.FORMEK_DATA = /*DATA-START*/{
   "products": [
@@ -56,4 +57,5 @@ window.FORMEK_DATA = /*DATA-START*/{
 }/*DATA-END*/;
 
 window.FORMEK_PRODUCTS = window.FORMEK_DATA.products.filter(p => p && !p.hidden);
+window.FORMEK.offers = (window.FORMEK_DATA.offers || []).filter(o => o && o.percent > 0 && o.percent < 100);
 window.FORMEK.gifts = window.FORMEK_DATA.gifts.filter(g => g && !g.hidden);
