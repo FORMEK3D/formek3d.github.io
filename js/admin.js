@@ -95,11 +95,21 @@ function signIn(msg = '') {
   <div class="f"><label class="check"><input type="checkbox" id="keep" checked><span>افتكرني على الجهاز ده</span></label></div>
   <div class="f"><button class="btn" type="submit">دخول</button></div></form>
   <p class="box">المفتاح ده زي الباسورد. متبعتوش لحد ولا في أي شات. بيفضل على جهازك بس، ومتستخدمش "افتكرني" على جهاز مش بتاعك.</p>`);
+  $('#tk').addEventListener('focus', e => e.target.select());
   $('#in').addEventListener('submit', async e => {
-    e.preventDefault(); const v = $('#tk').value.trim(), keep = $('#keep').checked, b = $('#in .btn');
-    if (!v) { $('#tkE').textContent = 'الصق المفتاح الأول.'; return; }
-    b.disabled = true; b.textContent = 'بنتأكد...'; token = v;
-    try { await gh(`${R}/git/blobs`, { method: 'POST', body: { content: 'ok', encoding: 'utf-8' } }); await load(); store.clear(); store.set(v, keep); list(); }
+    e.preventDefault(); const raw = $('#tk').value.replace(/[^A-Za-z0-9_]/g, ''), keep = $('#keep').checked, b = $('#in .btn');
+    if (!raw) { $('#tkE').textContent = 'الصق المفتاح الأول.'; return; }
+    /* two keys pasted one after the other: try each, newest paste first */
+    const keys = raw.split(/(?=github_pat_)/).filter(k => k.startsWith('github_pat_')).reverse();
+    if (!keys.length) { $('#tkE').textContent = 'اللي اتلصق ده مش المفتاح. المفتاح بيبدأ بـ github_pat_ وبيتنسخ من علامة النسخ اللي جنبه على GitHub.'; $('#tk').value = ''; $('#tk').focus(); return; }
+    if (keys.every(k => k.length < 80)) { $('#tkE').textContent = 'المفتاح اتنسخ ناقص. ارجع لـ GitHub ودوس علامة النسخ اللي جنبه، والصقه تاني.'; $('#tk').value = ''; $('#tk').focus(); return; }
+    b.disabled = true; b.textContent = 'بنتأكد...'; $('#tkE').textContent = '';
+    try {
+      let bad = null, ok = false;
+      for (const k of keys) { token = k; try { await gh(`${R}/git/blobs`, { method: 'POST', body: { content: 'ok', encoding: 'utf-8' } }); ok = true; break; } catch (x) { if (![401, 403, 404].includes(x.status)) throw x; if (!bad || x.status !== 401) bad = x; } }
+      if (!ok) throw bad;
+      await load(); store.clear(); store.set(token, keep); list();
+    }
     catch (x) { token = ''; $('#tkE').textContent = x instanceof Fail ? x.message : 'حصلت مشكلة. جرّب تاني.'; b.disabled = false; b.textContent = 'دخول'; }
   });
 }
