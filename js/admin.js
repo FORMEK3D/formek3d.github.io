@@ -11,7 +11,11 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const store = { get() { try { return localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || ''; } catch { return ''; } },
   set(v, keep) { try { (keep ? localStorage : sessionStorage).setItem(KEY, v); } catch {} },
   clear() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch {} } };
-let token = store.get(), data = null, draft = null, dirty = false;
+/* arriving from the QR code: take the key out of the address at once, before anything else runs */
+const handed = (location.hash.match(/^#k=(github_pat_[A-Za-z0-9_]{80,})$/) || [])[1];
+if (location.hash) history.replaceState(null, '', location.pathname);
+if (handed) { store.clear(); store.set(handed, true); }
+let token = handed || store.get(), data = null, draft = null, dirty = false;
 const fresh = {}; /* photos just published: shown from the phone until the site catches up */
 
 /* ---------- GitHub ---------- */
@@ -122,7 +126,15 @@ function list() {
   show(`<h1>منتجاتك</h1><p class="note">${items.length ? 'دوس على أي منتج عشان تعدّله.' : 'لسه مفيش منتجات. ضيف أول واحد.'}</p>
   <div class="f"><button class="btn" type="button" id="new">ضيف منتج جديد</button></div>
   <ul class="list">${items.map((d, i) => `<li><button type="button" class="item${d.state === 'on' ? '' : ' off'}" data-i="${i}">${d.imgs[0] ? `<img src="${esc(fresh[d.imgs[0].path] || d.imgs[0].path)}" alt="">` : '<i></i>'}<span><b dir="auto">${esc(d.en)}</b><small>${esc(d.price)} جنيه، ${STATE[d.state]}${d.kind === 'gifts' ? '، بالاسم' : ''}</small></span><span class="go">تعديل</span></button></li>`).join('')}</ul>
-  <div class="f"><a class="link" href="shop.html" target="_blank" rel="noopener">شوف المتجر</a></div>`);
+  <div class="f"><a class="link" href="shop.html" target="_blank" rel="noopener">شوف المتجر</a></div>
+  <div class="f" id="phone"><button type="button" class="btn ghost" id="qrB">افتحها على الموبايل</button><div id="qrBox" class="box" hidden></div></div>`);
+  let qrT; const qrOff = () => { clearTimeout(qrT); const b = $('#qrBox'); if (b) { b.hidden = true; b.innerHTML = ''; $('#qrB').textContent = 'افتحها على الموبايل'; } };
+  $('#qrB').addEventListener('click', () => {
+    const b = $('#qrBox'); if (!b.hidden) return qrOff();
+    const q = qrcode(0, 'M'); q.addData(location.origin + location.pathname + '#k=' + token); q.make();
+    b.innerHTML = `<div class="qr">${q.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}</div><p>افتح كاميرا الموبايل، وجّهها على المربع، ودوس على اللينك اللي هيظهر. هتدخل لوحدك.</p><p class="note">المربع ده فيه مفتاحك، فمتصوّروش ولا تبعته لحد. هيختفي بعد دقيقتين.</p>`;
+    b.hidden = false; $('#qrB').textContent = 'اخفي المربع'; b.scrollIntoView({ block: 'center' }); qrT = setTimeout(qrOff, 120000);
+  });
   app.querySelectorAll('.item img').forEach(im => im.addEventListener('error', () => { im.style.visibility = 'hidden'; }, { once: true }));
   $('#new').addEventListener('click', () => edit(blank()));
   $('.list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) edit(items[+b.dataset.i]); });
@@ -197,5 +209,5 @@ function edit(d) {
   }
 }
 $('#signOut').addEventListener('click', () => { store.clear(); token = ''; data = null; signIn(); });
-if (!token) signIn(); else load().then(list).catch(e => { if (e.status === 401) { store.clear(); token = ''; } if (token) { show(`<h1>منتجات FORMEK</h1><p class="err">${esc(e instanceof Fail ? e.message : 'حصلت مشكلة في التحميل.')}</p><div class="f"><button class="btn" id="again" type="button">جرّب تاني</button></div>`); $('#again').addEventListener('click', () => location.reload()); } else signIn(e.message); });
+if (!token) signIn(); else load().then(() => { list(); if (handed) toast('دخلت على الموبايل. احفظ الصفحة على الشاشة الرئيسية عشان تلاقيها على طول.', 9000); }).catch(e => { if (e.status === 401) { store.clear(); token = ''; } if (token) { show(`<h1>منتجات FORMEK</h1><p class="err">${esc(e instanceof Fail ? e.message : 'حصلت مشكلة في التحميل.')}</p><div class="f"><button class="btn" id="again" type="button">جرّب تاني</button></div>`); $('#again').addEventListener('click', () => location.reload()); } else signIn(e.message); });
 })();
