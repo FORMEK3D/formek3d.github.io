@@ -48,6 +48,18 @@ window.FORMEK_DATA = /*DATA-START*/{
         "assets/products/boo-my8n2nyc-1.jpg"
       ],
       "hidden": true
+    },
+    {
+      "id": "shalabe",
+      "name_en": "SHALABE",
+      "name_ar": "SHALABE",
+      "price": 100,
+      "category": "Keychains",
+      "badge": "Monster family",
+      "images": [
+        "assets/products/shalabe-my8n5k5b-1.jpg"
+      ],
+      "hidden": true
     }
   ],
   "gifts": [
