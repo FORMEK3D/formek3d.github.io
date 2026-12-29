@@ -36,6 +36,17 @@ window.FORMEK_DATA = /*DATA-START*/{
       "cutout": "assets/products/baskota-cutout.webp",
       "description_en": "A 3D-printed gingerbread keychain with a Santa hat and a red bow tie. 6 cm tall, with a metal ring and chain.",
       "description_ar": "ميدالية Baskota مطبوعة 3D على شكل بسكوتة الكريسمس، بطاقية وبابيون أحمر. طولها 6 سم، ومعاها حلقة وسلسلة معدن."
+    },
+    {
+      "id": "boo",
+      "name_en": "BOO",
+      "name_ar": "BOO",
+      "price": 100,
+      "category": "Keychains",
+      "images": [
+        "assets/products/boo-my8n2nyc-1.jpg"
+      ],
+      "hidden": true
     }
   ],
   "gifts": [
@@ -53,7 +64,8 @@ window.FORMEK_DATA = /*DATA-START*/{
       ],
       "photo": "assets/gifts/name-keychain.webp"
     }
-  ]
+  ],
+  "offers": []
 }/*DATA-END*/;
 
 window.FORMEK_PRODUCTS = window.FORMEK_DATA.products.filter(p => p && !p.hidden);
