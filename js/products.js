@@ -60,6 +60,18 @@ window.FORMEK_DATA = /*DATA-START*/{
         "assets/products/shalabe-my8n5k5b-1.jpg"
       ],
       "hidden": true
+    },
+    {
+      "id": "oa4oa4ne",
+      "name_en": "OA4OA4NE",
+      "name_ar": "OA4OA4NE",
+      "price": 100,
+      "category": "Keychains",
+      "badge": "Monster family",
+      "images": [
+        "assets/products/oa4oa4ne-my8n796v-1.jpg"
+      ],
+      "hidden": true
     }
   ],
   "gifts": [
