@@ -70,8 +70,7 @@ window.FORMEK_DATA = /*DATA-START*/{
       "badge": "Monster family",
       "images": [
         "assets/products/oa4oa4ne-my8n796v-1.jpg"
-      ],
-      "hidden": true
+      ]
     }
   ],
   "gifts": [
