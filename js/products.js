@@ -81,8 +81,7 @@ window.FORMEK_DATA = /*DATA-START*/{
       "price": 100,
       "maxLetters": 12,
       "categories": [
-        "Gifts",
-        "Keychains"
+        "Gifts"
       ],
       "photo": "assets/gifts/name-keychain.webp"
     }
