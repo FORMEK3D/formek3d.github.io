@@ -43,6 +43,7 @@ window.FORMEK_DATA = /*DATA-START*/{
       "name_ar": "BOO",
       "price": 100,
       "category": "Keychains",
+      "badge": "Monster family",
       "images": [
         "assets/products/boo-my8n2nyc-1.jpg"
       ],
