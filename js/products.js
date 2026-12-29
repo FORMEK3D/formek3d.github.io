@@ -46,8 +46,7 @@ window.FORMEK_DATA = /*DATA-START*/{
       "badge": "Monster family",
       "images": [
         "assets/products/boo-my8n2nyc-1.jpg"
-      ],
-      "hidden": true
+      ]
     },
     {
       "id": "shalabe",
